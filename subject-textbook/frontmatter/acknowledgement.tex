@@ -1,0 +1,20 @@
+% Its own page, centred, between the copyright page and the contents. \bookfirst is set in book/meta.tex.
+\clearpage
+\thispagestyle{empty}
+\phantomsection
+\pdfbookmark[0]{Acknowledgement of Country}{ack}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=center,inner sep=0pt] at (current page.center)
+    {\begin{minipage}{120mm}
+      \centering\normalfont\large\linespread{1.25}\selectfont
+      \hyphenpenalty=10000\exhyphenpenalty=10000
+      This framework was produced on the ancestral lands of the Wurundjeri and Bunurong peoples, who carry with them over 60,000 unbroken years of science, song, story, and culture.\par\vspace{1.4em}
+     I would like to acknowledge Aboriginal and Torres Strait Islander peoples as the Traditional Custodians of the lands, skies, and waters of Australia, and recognise their enduring connection to Country, culture, and community. They are this nation's first, and I pay my respect to their Elders past and present.\par\vspace{1.4em}
+     As part of an ongoing committment to restitution and respect for First Nations Peoples across Australia, I would ask that wherever you are and whatever you are using this template for, that you are mindful of the people who came before.
+     Not just the single person who made this template, but the countless millenia of learning, sharing, and trading that have taken place on these lands that we now call home, and I would urge you also include an acknowledgement of country in your own book that was written by \textit{you}, a living breathing human, rather than simply being copied from Google or someone else's speech at an assembly from last term. 
+     This always was and always will be Aboriginal land.\\
+     Sovereignty was never ceded.\par
+     \end{minipage}};
+\end{tikzpicture}
+\null
+\clearpage

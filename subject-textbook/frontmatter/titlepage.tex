@@ -1,0 +1,20 @@
+% Cover: art on the top of the page, an accent stripe, and a slanted black title panel over the lower part.
+% The art is figures/headers/cover-art.jpg (credit it in copyright.tex). Without it, the top is a plain brand colour.
+% Print mode turns PBaccent black, so the stripe merges into the panel there. That is expected.
+\clearpage\thispagestyle{empty}
+{\parindent0pt
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)},x=1mm,y=1mm]
+  \IfFileExists{figures/headers/cover-art.jpg}
+    {\node[anchor=south west,inner sep=0pt] at (0,0) {\includegraphics[width=210mm,height=297mm]{figures/headers/cover-art.jpg}};}
+    {\fill[PBband] (0,0) rectangle (210,297);}
+  % The stripe runs 1 mm under the panel, or a hairline of page shows between them in print.
+  \fill[PBaccent] (0,81) -- (210,117) -- (210,121.5) -- (0,85.5) -- cycle;
+  \fill[PBtrueblack] (0,0) -- (210,0) -- (210,118) -- (0,82) -- cycle;
+  % A long title needs a smaller size than 62 pt to fit on one line.
+  \node[anchor=south west,PBtruewhite,inner sep=0pt] at (20,52) {\sffamily\bfseries\fontsize{62}{66}\selectfont\booktitle};
+  \node[anchor=north west,PBtruewhite,inner sep=0pt] at (20,50) {\sffamily\fontsize{22}{26}\selectfont\booksubtitle};
+  \node[anchor=south west,PBtruewhite,inner sep=0pt,align=left] at (20,14)
+    {\sffamily\large \bookauthor\\[4pt]
+     \sffamily\small Free to share, print and adapt for non-commercial use (or whatever other tagline you'd like to include here) (\licenceshort).};
+\end{tikzpicture}
+}\clearpage

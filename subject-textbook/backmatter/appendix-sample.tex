@@ -1,0 +1,24 @@
+% Appendices are chapters after \appendix in main.tex, lettered A, B, C. \cref calls them "Appendix".
+\chapter{Lorem ipsum}
+\label{app:sample}
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
+\begin{apptable}
+\captionof{table}{Lorem ipsum dolor sit amet.}
+\label{tab:app-sample}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lorem & Ipsum \\
+\midrule
+Dolor sit   & \qty{1.23}{\metre} \\
+Amet        & \qty{4.56}{\second} \\
+\bottomrule
+\end{tabular}
+\end{apptable}
+
+\section*{In the exam}
+
+Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Every In the exam box in the book is listed here, with its section.
+
+\PBexamskilllist

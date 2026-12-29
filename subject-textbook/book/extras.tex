@@ -1,0 +1,229 @@
+% ---- subject notation, units and drawing helpers ----
+% \DeclareSIUnit{\rpm}{rpm}
+
+
+% ==================================================================
+
+% Every \term also records its page for the end-of-chapter key-terms box.
+\NewCommandCopy\PBtermbase\term
+\RenewDocumentCommand{\term}{o m}{\IfValueTF{#1}{\PBtermbase[#1]{#2}\PBktmark{#1}}{\PBtermbase{#2}\PBktmark{#2}}}
+
+% After a studydesign item: \PBsdref{sec:a,sec:b} prints "(§1.1, §1.2)".
+\newcommand{\PBsdref}[1]{\unskip\nobreak\ {\color{black!60}(\foreach[count=\PBsdi] \PBsdx in {#1}{\ifnum\PBsdi>1, \fi\S\ref{\PBsdx}})}}
+
+% \PBtimeline{n}{year/label, year/label, ...}: evenly spaced, not to scale, labels alternating above and
+% below. At most eight events. Put it in a figure* with alt text, a caption and a label.
+\newcommand{\PBtimeline}[2]{%
+\begin{tikzpicture}[x=1mm,y=1mm,
+  tlev/.style={font=\sffamily\scriptsize,align=center,text width=25mm,execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  tlyr/.style={font=\sffamily\bfseries\scriptsize,text=\ifPBprint black\else PBblue!80!black\fi}]
+\pgfmathsetmacro{\PBtlstep}{166/#1}
+\draw[very thick,black!60,-Stealth] (0,0) -- (170,0);
+\foreach \PBtly/\PBtll [count=\PBtli] in {#2}{
+  \pgfmathsetmacro{\PBtlx}{(\PBtli-0.5)*\PBtlstep}
+  \fill[\ifPBprint black\else PBblue\fi] (\PBtlx,0) circle (1.5);
+  \ifodd\PBtli
+    \node[tlyr] at (\PBtlx,-4) {\PBtly}; \node[tlev,anchor=south] at (\PBtlx,2.5) {\PBtll};
+  \else
+    \node[tlyr] at (\PBtlx,4) {\PBtly}; \node[tlev,anchor=north] at (\PBtlx,-7) {\PBtll};
+  \fi}
+\end{tikzpicture}}
+
+% A table that stays with its caption, for the appendices, where a float would drift.
+\newenvironment{apptable}{\par\medskip\parfillskip=0pt plus 1fil\noindent\begin{minipage}{\linewidth}\centering}{\end{minipage}\par\medskip}
+
+% ---- index ----
+% Investigations and context boxes are indexed by their titles and leave an anchor, box:Title.
+% The phantom runs once on the box's first page, and does not move anything.
+% The rest of the index lives in backmatter/index-topics.tex, so the chapters hold no index code.
+\newcommand{\PBboxindex}[2]{\ifnum\value{chapter}>0 \ifblank{#2}{}{\index{#1!#2}\label{box:#2}}\fi}   % not the samples in the front matter
+\renewtcolorbox{investigation}[1][]{physbox=ColPrac, bar longdash=ColPrac, title={\PBboxtitle{Investigation}{#1}},
+  phantom={\PBboxindex{investigations}{#1}}}
+\renewtcolorbox{subjectcontext}[1][]{physbox=ColCtx, bar dotted=ColCtx, title={\PBboxtitle{Subject in context}{#1}},
+  phantom={\PBboxindex{Subject in context}{#1}}}
+\makeatletter
+% \indexsee{other name}{entry}   \indexat{entry}{label, label}: an entry at the page of each label
+\newcommand{\indexsee}[2]{\PB@idxwrite{#1|see{#2}}{1}}
+\newcommand{\indexat}[2]{\forcsvlist{\PB@indexat{#1}}{#2}}
+\newcommand{\PB@indexat}[2]{\IfRefUndefinedExpandable{#2}{}{\PB@idxwrite{#1|hyperpage}{\getpagerefnumber{#2}}}}
+\newcommand{\PB@idxwrite}[2]{\if@filesw\ifcsname\jobname @idxfile\endcsname
+  \immediate\write\csname\jobname @idxfile\endcsname{\string\indexentry{\unexpanded{#1}}{#2}}\fi\fi}
+\makeatother
+
+% ---- box icons ----
+% A third cue after the bar style and the label. Font Awesome 5 (SIL OFL).
+\usepackage{fontawesome5}
+\newcommand{\PBboxicon}[2]{\AddToHook{env/#1/begin}{\tcbset{before title={#2\enspace}}}}
+\PBboxicon{keyidea}{\faLightbulb[regular]}
+\PBboxicon{definition}{\faBook}
+\PBboxicon{watchout}{\faExclamationTriangle}
+\PBboxicon{subjectcontext}{\faGlobeAsia}
+\PBboxicon{investigation}{\faFlask}
+\PBboxicon{simulation}{\faLaptopCode}
+\PBboxicon{goingfurther}{\faRocket}
+\PBboxicon{conventions}{\faRandom}
+\PBboxicon{yeartwelve}{\faForward}
+\PBboxicon{workedexample}{\faPencil*}
+\PBboxicon{workedexample*}{\faPencil*}
+\PBboxicon{tryyourself}{\faUserEdit}
+\PBboxicon{studydesign}{\faListUl}
+\PBboxicon{chaptersummary}{\faClipboardCheck}
+\PBboxicon{keyterms}{\faTags}
+% Equation cards have no title, so the icon sits in the top-left corner.
+\AddToHook{env/equationcard/begin}{\tcbset{overlay={\node[anchor=north west,inner sep=1.1mm,
+  font=\footnotesize,text=\ifPBprint black\else PBblue!60!white\fi] at (frame.north west) {\faSquareRoot*};}}}
+\renewcommand{\PBbigquestion}[1]{\par\vspace{.6\baselineskip}\noindent
+  {\sffamily\bfseries\small\color{\ifPBprint black\else PBblue\fi}\faQuestionCircle[regular]\enspace Big question}\par\nopagebreak\vspace{1pt}\noindent
+  {\sffamily\large\raggedright #1\par}\vspace{.4\baselineskip}}
+
+% ---- simulation box ----
+% \begin{simulation}{Title}{slug} ... \end{simulation}, where slug is the simulation's name in its PhET address.
+% The footer is a QR code in print and an icon link on screen, the same height in both, so every edition
+% breaks its pages in the same places. \PBsimfooter{slug} adds the footer to any other box.
+% If the book has no Simulation boxes, drop the PhET paragraph from frontmatter/copyright.tex.
+\usepackage{qrcode}
+\newcommand{\PBphet}{https://phet.colorado.edu/en/simulations/}
+\newcommand{\PBsimfooter}[1]{\par\vspace{.4\baselineskip}\noindent
+  \parbox[c][12mm][c]{13mm}{\centering
+    \ifPBprint\qrcode[height=12mm]{\PBphet#1}%
+    \else\href{\PBphet#1}{\fontsize{26}{26}\selectfont\color{ColPrac}\faPlayCircle[regular]}\fi}%
+  \hspace{2.5mm}%
+  \parbox[c]{\dimexpr\linewidth-15.5mm\relax}{\raggedright\sffamily\scriptsize
+    \ifPBprint Scan the code, or go to\ \else Open the simulation:\ \fi
+    \href{\PBphet#1}{\nolinkurl{phet.colorado.edu/en/simulations/#1}}\par\vspace{1pt}
+    {\color{gray}PhET Interactive Simulations, University of Colorado Boulder. Licensed under CC~BY~4.0.}}\par}
+\NewDocumentEnvironment{simulation}{m m}
+  {\def\PBsimslug{#2}\begin{tcolorbox}[physbox=ColPrac, bar longdash=ColPrac, title={\PBboxtitle{Simulation}{#1}}]}
+  {\PBsimfooter{\PBsimslug}\end{tcolorbox}}
+
+% ---- exam traps: a full-width strip at the start of a review ----
+% \begin{examtraps} \trap{text}{sec:label} ... \end{examtraps}. Each trap points back to its Common mistake box.
+\newcommand{\trap}[2]{\item #1\nobreak\ {\color{black!60}\nolinebreak(\S\ref{#2})}}
+\newenvironment{examtraps}[1][Top five exam traps]
+  {\par\begin{fullwidth}\begin{tcolorbox}[physbox=ColWatch, bar double=ColWatch, breakable=false,
+     title={\PBboxtitle{Common mistakes}{#1}}]\small
+   \setlength{\multicolsep}{0pt}\setlength{\columnsep}{6mm}%
+   \begin{multicols}{2}\raggedright
+   \begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=0pt,label=\textbf{\arabic*}]}
+  {\end{enumerate}\end{multicols}\end{tcolorbox}\end{fullwidth}\par}
+\PBboxicon{examtraps}{\faExclamationTriangle}
+% The full-width strip throws away the running head \PBreview has just set, so set it again afterwards.
+\let\PBreviewcore\PBreview
+\renewcommand*{\PBreview}[3]{\gdef\PBrevrange{#1}\PBreviewcore{#1}{#2}{#3}}
+\AddToHook{env/examtraps/after}{\markboth{Review \textendash\ \PBrevrange}{Review \textendash\ \PBrevrange}}
+
+% ---- In the exam: a seventh box family ----
+% Pink, with a thick-and-thin bar so it stays distinct in print. Each one is listed by \PBexamskilllist.
+\definecolor{FamExam}{HTML}{CC79A7}
+\ifPBdark\definecolor{FamExam}{HTML}{E59CC6}\fi
+\colorlet{ColExam}{FamExam}
+\ifPBprint\colorlet{ColExam}{ColExam!70!black}\fi
+\tcbset{bar thickthin/.style={borderline west={2.2pt}{0pt}{#1},borderline west={.7pt}{3.4pt}{#1}}}
+\newtcolorbox{examskill}[1][]{physbox=ColExam, bar thickthin=ColExam, title={\PBboxtitle{In the exam}{#1}},
+  phantom={\ifnum\value{chapter}>0 \addcontentsline{xsl}{section}{\protect\numberline{\thesection}#1}\fi}}
+\makeatletter
+\newcommand{\PBexamskilllist}{{\setlength{\parskip}{0pt}\@starttoc{xsl}}}
+\makeatother
+\PBboxicon{examskill}{\faEdit[regular]}
+
+% ---- mark points in model answers ----
+% \markpt{1} after each idea that earns a mark; \markalloc{3} at the end of the question line.
+\ifPBprint\colorlet{PBmarkpt}{black}\else\colorlet{PBmarkpt}{PBblue}\fi
+\newcommand{\markpt}[1]{\tikz[baseline=(m.base)]\node[circle,fill=PBmarkpt,text=PBtruewhite,
+  inner sep=0pt,minimum size=1.15em,font=\sffamily\bfseries\scriptsize](m){#1};}
+\newcommand{\markalloc}[1]{\hfill\mbox{\textbf{(#1 marks)}}}
+
+% ---- quick check ----
+% \quickcheck{question}{answer}. The answer goes at the foot of the same column, in small grey type,
+% so it is not read by accident.
+\newcounter{quickcheck}[chapter]
+\renewcommand{\thequickcheck}{\thechapter.\arabic{quickcheck}}
+\newcommand{\quickcheck}[2]{\refstepcounter{quickcheck}%
+  \begin{tcolorbox}[physbox=ColEx, bar dotted=ColEx, colback=white, breakable=false,
+     top=1mm, bottom=1.2mm, before skip=.5\baselineskip plus 2pt, after skip=.5\baselineskip plus 2pt,
+     title={\faCheckCircle[regular]\enspace Quick check \thequickcheck}]#1\end{tcolorbox}%
+  {\renewcommand{\thefootnote}{}\footnotetext{\color{black!65}\sffamily\scriptsize
+    \faCheckCircle[regular]\ Quick check \thequickcheck:\ #2}}}
+
+% Section numbers in a lighter brand colour. Black in print; the accent in the dark edition.
+\ifPBprint \colorlet{PBsecnum}{black}\else\ifPBdark \colorlet{PBsecnum}{PBnum}\else \colorlet{PBsecnum}{PBblue!55!white}\fi\fi
+\renewcommand*{\sectionformat}{\color{PBsecnum}\thesection\enskip}
+\renewcommand*{\subsectionformat}{\color{PBsecnum}\thesubsection\enskip}
+
+% ---- keeping boxes and headings with their text ----
+% A box that would split but is shorter than \PBkeepwhole moves whole to the next column instead. One of up to
+% \PBkeepwholelong also moves whole if less than half of it would fit. Anything longer splits, with at least
+% six lines before the break. The break leaves white space at the foot of the column (\vfil) rather than
+% stretching the paragraphs above. These redefine tcolorbox internals, so check them after a tcolorbox update.
+\newlength{\PBkeepwhole}
+\newlength{\PBkeepwholelong}
+\AtBeginDocument{\setlength{\PBkeepwhole}{.45\textheight}\setlength{\PBkeepwholelong}{.75\textheight}}
+\newif\ifPBlongbox
+\tcbset{physbox/.append style={lines before break=6}}
+\makeatletter
+\def\tcb@split@pagebreak{%
+  \vfil\penalty-\@M
+  \tcb@nobreak@warning%
+  \tcb@enlbreak@init\tcb@break@allowedfalse%
+}
+\def\tcb@split@start{%
+  \tcb@breakat@init%
+  \tcb@comp@h@page%
+  \tcb@comp@h@total@standalone%
+  \let\tcb@split@next=\relax%
+  \tcb@check@for@final@box%
+  \iftcb@final@box%
+    \tcb@drawcolorbox@standalone%
+  \else%
+    \iftcb@break@allowed%
+      \ifdim\dimexpr\tcb@h@page-\tcb@h@padding-\tcb@h@padtitle<\kvtcb@breakminlines\baselineskip\relax%
+        \PBtcb@movebox%
+      \else\ifdim\tcb@h@total<\ifPBlongbox\PBkeepwholelong\else\PBkeepwhole\fi%
+        \PBtcb@movebox%
+      \else\ifdim\tcb@h@total<\PBkeepwholelong
+        \ifdim\dimexpr\tcb@h@page*2\relax<\tcb@h@total
+          \PBtcb@movebox% less than half would fit: move it rather than leave a short tail
+        \else
+          \let\tcb@split@next=\tcb@split@first%
+        \fi
+      \else%
+        \let\tcb@split@next=\tcb@split@first%
+      \fi\fi\fi%
+    \else%
+      \let\tcb@split@next=\tcb@split@first%
+    \fi%
+  \fi%
+  \tcb@split@next%
+}
+\def\PBtcb@movebox{%
+  \tcb@split@pagebreak%
+  \tcb@comp@h@page%
+  \tcb@check@for@final@box%
+  \iftcb@final@box%
+    \tcb@drawcolorbox@standalone%
+  \else%
+    \let\tcb@split@next=\tcb@split@first%
+  \fi}
+\makeatother
+% workedexample* splits only when it is taller than three-quarters of a column, and never straight after "Solution".
+\renewtcolorbox[use counter=workedexample]{workedexample*}[1][]{
+  physbox=ColEx, bar dashed=ColEx, breakable, code={\PBlongboxtrue},
+  title={Worked example\ifnum\value{chapter}>0\ \theworkedexample\fi\ifblank{#1}{}{\ \textnormal{--}\ #1}},
+  lowerbox=visible,
+  colbacklower=ColEx!\PBlowtint!white,
+  before lower={{\sffamily\bfseries\small\color{ColEx!\PBtitlemix!black}Solution}\par\nobreak\vspace{.15\baselineskip}\nobreak},
+}
+% \renewtcolorbox resets the counter's format to a plain number, so set it again
+\renewcommand*{\theworkedexample}{\thechapter.\arabic{workedexample}}
+\AddToHook{cmd/section/before}{\needspace{6\baselineskip}}
+\AddToHook{cmd/subsection/before}{\needspace{5\baselineskip}}
+\AddToHook{env/solutions/before}{\needspace{6\baselineskip}}
+\AddToHook{env/crsolutions/before}{\needspace{6\baselineskip}}
+\AddToHook{env/tysolutions/before}{\needspace{6\baselineskip}}
+% With \flushbottom, a column cut short by a box that moved on was stretched to full height,
+% which opened big gaps under headings.
+\raggedbottom
+% No floats at the top or foot of the column a section starts in, so a figure can never sit above its own
+% section's heading. (One at the foot can push the heading on, with the same result.)
+\newcommand{\PBnotopfloats}[1]{\suppressfloats[t]\suppressfloats[b]}
+\AddtoDoHook{heading/endgroup/section}{\PBnotopfloats}

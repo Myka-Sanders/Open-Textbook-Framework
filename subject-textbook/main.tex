@@ -1,0 +1,33 @@
+% !TeX program = lualatex
+% Master file. latexmk builds the main edition (see latexmkrc); ./build-all.sh builds all six.
+
+\documentclass{textbook}
+
+%\includeonly{chapters/ch01-lorem-ipsum/ch01}
+
+\begin{document}
+
+\frontmatter
+\input{frontmatter/titlepage}
+\input{frontmatter/copyright}
+\input{frontmatter/acknowledgement}
+\tableofcontents
+\input{frontmatter/howtouse}
+
+\mainmatter
+\include{chapters/ch01-lorem-ipsum/ch01}
+
+% \PBunit{picture}{year}{semester}{title}{chapters}: the picture is figures/units/unit<n>.jpg, or a plain
+% brand page if there is none. \PBdivider does the same for a part that is not a semester.
+\PBunit{1}{11}{1}{Lorem ipsum dolor}{Chapter 2\enspace Consectetur adipiscing}
+\include{chapters/ch02-consectetur/ch02}
+
+\appendix
+\include{backmatter/appendix-sample}
+
+\backmatter
+\include{backmatter/glossary}
+\input{backmatter/index-topics}
+\printindex
+
+\end{document}

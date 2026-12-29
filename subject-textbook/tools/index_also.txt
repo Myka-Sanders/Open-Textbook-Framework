@@ -1,0 +1,1 @@
+# Words to look for on the page when it uses another form of the entry:  entry = pattern (no spaces needed)

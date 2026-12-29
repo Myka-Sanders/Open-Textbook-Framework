@@ -1,0 +1,22 @@
+# Build with:  latexmk          (add -pvc for continuous preview)
+# Engine: LuaLaTeX, so Unicode such as λ, ×, ± and ° can be typed directly.
+$pdf_mode = 4;
+$lualatex = 'lualatex -interaction=nonstopmode -file-line-error -synctex=1 %O %S';
+@default_files = ('main.tex');
+# Each edition builds in its own folder, so their per-chapter .aux files never clash.
+my %edir = ('main' => 'build', 'main-dyslexia' => 'build-dyslexia', 'main-print' => 'build-print',
+            'main-dark' => 'build-dark', 'main-dyslexia-dark' => 'build-dyslexia-dark',
+            'main-dyslexia-print' => 'build-dyslexia-print');
+my ($job) = grep { -f "$_.tex" && exists $edir{$_} } map { my $x = $_; $x =~ s/\.tex$//; $x } @ARGV;
+$out_dir = $aux_dir = $edir{$job // 'main'};
+
+# \include writes one .aux file per chapter into a copy of the source folders, which must already exist.
+use File::Path qw(make_path);
+for my $d (glob('chapters/*'), 'frontmatter', 'backmatter') {
+    make_path("$out_dir/$d") if -d $d;
+}
+
+# The shared class lives in ../textbook-shared. Keep . first, or \input{book/colours} and the like
+# can pick up the wrong files from inside textbook-shared, which is searched recursively.
+$ENV{'TEXINPUTS'} = '.:../textbook-shared//:' . ($ENV{'TEXINPUTS'} // '');
+$ENV{'LUAINPUTS'} = '../textbook-shared/tools//:' . ($ENV{'LUAINPUTS'} // '');

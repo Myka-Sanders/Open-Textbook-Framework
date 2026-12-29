@@ -1,0 +1,41 @@
+% The format is set out at the top of tools/questions.py. Lines starting with % are skipped.
+#TY consectetur-explain
+Mollit anim id est laborum [1], sed ut perspiciatis unde omnis [1].
+
+#EX 2A Consectetur
+#T Understanding
+#Q
+Lorem ipsum dolor sit amet, consectetur adipiscing elit?
+#A
+Sed do eiusmod tempor incididunt ut labore.
+
+#T Applying
+#Q
+Using \cref{fig:consectetur-graph}, describe ut enim ad minim veniam.
+#A
+Quis nostrud exercitation ullamco laboris, nisi ut aliquip ex ea commodo consequat.
+
+#CR 2 Consectetur adipiscing
+#Q 2 marks
+Duis aute irure dolor in reprehenderit in voluptate velit esse.
++ Cillum dolore eu fugiat.
++ Nulla pariatur excepteur.
+#A
+(a) Sint occaecat cupidatat [1]. (b) Non proident, sunt in culpa [1].
+
+#R 2 Lorem ipsum dolor
+#T \normalsize Section A \textnormal{--} Multiple-choice questions
+#Q 1 mark
+Qui officia deserunt mollit anim id est laborum:
+- sed ut perspiciatis.
+- unde omnis iste.
+-* natus error sit.
+- voluptatem accusantium.
+#A
+Doloremque laudantium, totam rem aperiam [1].
+
+#T \normalsize Section B \textnormal{--} Written questions
+#Q 3 marks
+Explain eaque ipsa quae ab illo inventore veritatis et quasi architecto.
+#A
+Beatae vitae dicta sunt explicabo [1]. Nemo enim ipsam voluptatem [1], quia voluptas sit aspernatur [1].

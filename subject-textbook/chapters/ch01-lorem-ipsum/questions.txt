@@ -1,0 +1,65 @@
+% The format is set out at the top of tools/questions.py. Lines starting with % are skipped.
+#TY lorem-divide
+$c=\dfrac{a}{b}=\dfrac{15.0}{6.00}=\mathbf{2.50~m\,s^{-1}}$.
+
+#EX 1A Lorem ipsum
+#T Understanding
+#Q
+Lorem ipsum dolor sit amet, consectetur adipiscing elit:
+- sed do eiusmod.
+-* tempor incididunt.
+- ut labore.
+- et dolore.
+#A
+Magna aliqua, ut enim ad minim veniam.
+
+#Q
+Quis nostrud exercitation ullamco laboris:
++ nisi ut aliquip
++ ex ea commodo
+#A
+(a) Duis aute irure dolor. (b) In reprehenderit in voluptate.
+
+#T Applying
+#S
+Excepteur sint occaecat cupidatat non proident: $a=\qty{20.0}{\metre}$.
+
+#Q
+Sunt in culpa qui officia: $b=\qty{8.00}{\second}$. Calculate $c$.
+#A
+$c=\dfrac{20.0}{8.00}=\mathbf{2.50~m\,s^{-1}}$.
+
+#Q
+Deserunt mollit anim: $b=\qty{5.00}{\second}$. Calculate $c$.
+#A
+$c=\dfrac{20.0}{5.00}=\mathbf{4.00~m\,s^{-1}}$.
+
+#EX 1B Dolor sit amet
+#T Understanding
+#Q
+Sed ut perspiciatis unde omnis iste natus error sit voluptatem?
+#A
+Accusantium doloremque laudantium, totam rem aperiam.
+
+#T Extending
+#Q
+Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
++ Sed quia consequuntur magni dolores.
++ Eos qui ratione voluptatem sequi nesciunt.
+#A
+(a) Neque porro quisquam est, qui dolorem ipsum. (b) Quia dolor sit amet, consectetur, adipisci velit.
+
+#CR 1 Lorem ipsum
+#Q 1 mark
+Ut enim ad minima veniam, quis nostrum exercitationem:
+-* ullam corporis.
+- suscipit laboriosam.
+- nisi ut aliquid.
+- ex ea commodi.
+#A
+Consequatur, quis autem vel eum iure reprehenderit.
+
+#Q 3 marks
+Explain qui in ea voluptate velit esse quam nihil molestiae consequatur.
+#A
+Vel illum qui dolorem eum fugiat [1], quo voluptas nulla pariatur [1], at vero eos et accusamus [1].

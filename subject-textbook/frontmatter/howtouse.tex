@@ -1,0 +1,121 @@
+% The box key. The text about each box is shared by the series; the paragraphs of Lorem Ipsum dummy text are the subject's to write,
+% though obviously you can edit the written content here should you wish.
+% \PBhdr names the band picture for an unnumbered chapter; numbered chapters use figures/headers/ch<N>.jpg.
+\gdef\PBhdr{figures/headers/howto.jpg}
+\chapter*{How to use this book}
+\addcontentsline{toc}{chapter}{How to use this book}
+\markboth{How to use this book}{How to use this book}
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+
+Each \textbf{chapter} covers one broad topic. It opens with a short introduction and is divided into \textbf{sections}, most of which finish with an \textbf{exercise}. Every chapter ends in the same order: a \textbf{chapter summary}; a list of its \textbf{key terms}; a \textbf{chapter review}, a set of exam-style questions on the whole chapter, numbered 1R.1, 1R.2 and so on in \cref{ch:lorem-ipsum}; and then the \textbf{worked solutions}, first to its `Try this yourself' questions, then to its exercises and then to its chapter review. Where a chapter concludes an area of study, these are followed by a \textbf{review} of the whole area, with its own worked solutions.
+
+\subsection*{Boxes}
+
+Coloured boxes tell you what kind of information you are reading. Every box is also labelled with its type, followed by a short title for its topic. The labels are an accessibility feature: no information in this book depends on colour alone, so the boxes are still easy to tell apart for readers with colour vision deficiency, and the book can still be used easily if printed in black and white (though you may wish to consider the print-friendly version if you are printing a copy yourself).
+
+Each chapter opens with a box listing what you will learn:
+
+\begin{studydesign}
+  \item Each chapter opens with a list of what you will learn in that chapter.
+\end{studydesign}
+Each item ends with the sections that cover it, such as (\S 1.2). Under the box, a \emph{big question} sets a puzzle that the chapter will answer. At the end of the chapter, a \emph{chapter summary} box, in the same style, lists the main ideas, and a \emph{key terms} box lists the new terms with their page numbers.
+
+The other boxes fall into seven families. Each family has its own colour and its own style of bar down the left-hand side.
+
+\PBfamily{Learn this}{solid bar}
+\begin{keyidea}[Example]
+  Key ideas are the statements you should be able to explain and use by the end of the section.
+\end{keyidea}
+\begin{definition}[Example]
+  A definition gives the precise meaning of a term. New terms also appear in \textbf{\textcolor{PBblue}{bold}} in the text, and are listed in the key terms at the end of the chapter, in the glossary and in the index.
+\end{definition}
+
+\PBfamily{Practise this}{dashed bar}
+\begin{workedexample}[A model solution]
+  The question is above the dashed line, and the worked solution below it. Each step of the solution is set out in two columns: the \emph{thinking}, which explains why the step is taken, and the \emph{working}, which carries it out. For example:
+  \\
+  Lorem ipsum dolor sit amet, consectetur adipiscing elit: $a=12$ et $b=3$.
+  \tcblower
+\begin{westeps}
+\westep{Sed do eiusmod tempor incididunt ut labore.}{$c=\dfrac{a}{b}$}
+\westep{Ut enim ad minim veniam, quis nostrud exercitation.}{$c=\dfrac{12}{3}=\mathbf{4}$}
+\end{westeps}
+\end{workedexample}
+\begin{tryyourself}{howtouse}
+  Each worked example is followed by a question of the same kind for you to try, numbered to match. Its full worked solution is at the end of the chapter.
+\end{tryyourself}
+% The real \quickcheck puts its answer in a footnote, which the front matter does not want, so this is a plain copy.
+\begin{tcolorbox}[physbox=ColEx, bar dotted=ColEx, colback=white, breakable=false, top=1mm, bottom=1.2mm,
+  title={\faCheckCircle[regular]\enspace Quick check}]
+  A short question to check that you have followed the text so far. Its answer is at the foot of the same column, in small grey type.
+\end{tcolorbox}
+
+\PBfamily{Try this}{long-dash bar}
+\begin{investigation}[Example]
+  Suggestions for practical work or data analysis.
+\end{investigation}
+\begin{simulation}{Example}{lorem-ipsum}
+  A free online simulation to explore, with a task to try. On screen, the button opens it; in print, scan the code.
+\end{simulation}
+
+\PBfamily{Check this}{dash-dot bar}
+\begin{conventions}[Example]
+  In a few places, books, data sheets and standards genuinely disagree about a name, a symbol or a value. These boxes set out the alternatives you may meet, and say which one this book uses.
+\end{conventions}
+
+\PBfamily{Take care}{double bar}
+\begin{watchout}[Example]
+  These boxes flag common errors, answers that cannot be accepted, and pitfalls that cost marks.
+\end{watchout}
+
+\PBfamily{Exam technique}{thick-and-thin bar}
+\begin{examskill}[Example]
+  How the content of a section is usually asked in an examination, and what an answer needs in order to earn full marks. Every one of these boxes is listed in \cref{app:sample}.
+\end{examskill}
+Some worked examples answer an explain question in full, as a model. A numbered disc, such as \markpt{1}, marks each idea that earns a mark. In the worked solutions to the reviews, \textbf{[1]} marks the same thing: the point at which each mark is earned.
+
+\PBfamily{Not assessed}{dotted bar}
+\begin{subjectcontext}[Example]
+  History, applications and curiosities. Content that is interesting, but not assessed.
+\end{subjectcontext}
+\begin{yeartwelve}
+  Some Year 12 topics are introduced early so that you can see how the Year 11 course is drawn upon in the following year. They appear in sections marked with this box, and are not assessed in Year 11.
+\end{yeartwelve}
+\begin{goingfurther}
+  Optional enrichment that goes beyond the course. It is there for interest and deeper understanding, but is not assessed.
+\end{goingfurther}
+
+\subsection*{Key equations}
+
+The most important equations are set on a key equation card, marked with the \faSquareRoot* symbol. The line beneath the equation gives each symbol, what it stands for and its unit, like this:
+\begin{equationcard}
+\[ c=\frac{a}{b} \]
+\eqsymbols{\eqsym{$c$}{lorem ipsum}{\unit{\metre\per\second}} \eqsep \eqsym{$a$}{dolor sit}{\unit{\metre}} \eqsep \eqsym{$b$}{amet}{\unit{\second}}}
+\end{equationcard}
+
+\subsection*{Symbols and diagrams}
+
+Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Figures, tables and equations are numbered by chapter, so \cref{fig:lorem-flow} is in \cref{ch:lorem-ipsum}. In the digital editions, every cross-reference, such as a figure, section or question number, is a link.
+
+\subsection*{Exercises}
+
+Each exercise is split into three sections, which get harder as you progress.
+\begin{description}[leftmargin=0pt,style=unboxed,font=\sffamily\bfseries\color{PBblue}]
+  \item[Understanding] Questions that check you can recall the main ideas, definitions and key facts of the section.
+  \item[Applying] Calculations and explanations that use those ideas in familiar situations.
+  \item[Extending] Harder questions that combine ideas, use unfamiliar contexts, or ask you to evaluate and justify.
+\end{description}
+Questions are numbered by exercise, so Question 1B.2 is the second question in Exercise 1B. Where information, such as a table of data or a description of an experiment, is shared by several questions, it is set in a shaded panel with a grey bar, above the first of them.
+
+Each \textbf{chapter review} covers the whole chapter. Its questions show how many marks each is worth, to help you judge how much to write and how long to spend, as you will need to in an exam.
+
+At the end of each area of study, a \textbf{review} brings together the whole area. Its questions are deliberately not in chapter order, so you will need to decide for yourself which ideas each one needs; this is good practice for an end-of-year exam.
+
+\subsection*{Worked solutions}
+
+The worked solutions at the end of each chapter show the working, not just the answer, for the `Try this yourself' questions as well as the exercises. Try each question properly before you check the worked solutions. When you do check, be sure to carefully look over your method as well as your final answer.
+
+\subsection*{Key terms and glossary}
+
+The \textbf{key terms} box after each chapter summary lists, in alphabetical order, the terms that the chapter introduces, each with the page where it is first explained. Use it as a checklist when you revise: you should be able to explain every term in your own words. The \textbf{glossary} at the back of the book, just before the index, collects all of these terms with a short definition of each and the chapter where it is first defined. A glossary definition is a reminder, not a full explanation; for that, go back to the chapter.

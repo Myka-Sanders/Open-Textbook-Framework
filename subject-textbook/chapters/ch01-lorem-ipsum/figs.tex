@@ -1,0 +1,18 @@
+% One macro per drawing, with its alt text inside, so the sections stay readable.
+% Draw with the swapping colours (black, white, PBblue, gray, tints of them) and every edition follows.
+\newcommand{\figLoremFlow}{%
+\PBaltbegin{Three boxes in a row, labelled lorem, ipsum and dolor, joined left to right by arrows.}%
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  blk/.style={draw=PBblue,thick,fill=PBblue!10,minimum width=1.7cm,minimum height=.9cm,rounded corners=2pt}]
+\node[blk] (a) at (0,0) {lorem};
+\node[blk] (b) at (2.5,0) {ipsum};
+\node[blk] (c) at (5,0) {dolor};
+\draw[->,thick] (a) -- (b);
+\draw[->,thick] (b) -- (c);
+\end{tikzpicture}%
+\PBaltend}
+
+\newcommand{\figLoremTimeline}{%
+\PBaltbegin{A timeline of five events, evenly spaced, each with a year and a short label in Latin placeholder text.}%
+\PBtimeline{5}{1500/Lorem ipsum dolor, 1600/Sit amet consectetur, 1700/Adipiscing elit sed, 1800/Eiusmod tempor, 1900/Incididunt ut labore}%
+\PBaltend}
