@@ -23,7 +23,7 @@ You write your book once, in ordinary LaTeX. One command turns it into six PDFs:
 
 You don't keep six copies in sync or change settings before each build. Every edition comes out of the same source every time, so a student who needs the dyslexia edition gets the same book as everyone else, with the same chapters, the same exercises and the same corrections you made last night.
 
-The framework is for anything you want to put in front of students: textbooks, class notes, revision guides, lab manuals, worksheets. The key condition of usae is tha: **the people reading it must not have to pay for it.** This framework is free to use and it will always stay free (see [Licence](#licence)).
+The framework is for anything you want to put in front of students: textbooks, class notes, revision guides, lab manuals, worksheets. The key condition of use is that: **the people reading it must not have to pay for it.** This framework is free to use and it will always stay free (see [Licence](#licence)).
 
 <br>
 
@@ -46,7 +46,7 @@ The framework is for anything you want to put in front of students: textbooks, c
 | **Standard** | `main.tex` | Two columns, 10 pt Pagella, full colour, chapter art, clickable links. |
 | **Print / high contrast** | `main-print.tex` | Black headings, no coloured fills or photographs, plain links. Easy on a printer and on tired eyes. |
 | **Dark mode** | `main-dark.tex` | A `#121212` page with white text and line work. Brand and box colours are lightened to stay readable against the dark page. |
-| **Dyslexia-friendly** | `main-dyslexia.tex` | One column, 12 pt Fira Sans, 1.5 line spacing, ragged right, no hyphenation, bold instead of italics for emphasis, off-black on a warm off-white page. If anyone out there has some suggestions as to how to make this template more friendly to readers with dyslexia, please reach out|
+| **Dyslexia-friendly** | `main-dyslexia.tex` | One column, 12 pt Fira Sans, 1.5 line spacing, ragged right, no hyphenation, bold instead of italics for emphasis, off-black on a warm off-white page. If anyone out there has some suggestions as to how to make this template more friendly to readers with dyslexia, please reach out.|
 | **Dyslexia-friendly print** | `main-dyslexia-print.tex` | The dyslexia layout with the print edition's black headings and no fills or photos on a plain white background (so you can print on white or off-white paper at your discretion) |
 | **Dyslexia-friendly dark** | `main-dyslexia-dark.tex` | The dyslexia layout in dark mode: off-white text on a dark grey page. |
 
@@ -64,7 +64,7 @@ Your diagrams come along too. In the dark and dyslexia editions the framework sw
 The repository has two folders, and they need to sit side by side:
 
 ```
-Open-Textbook-Template/
+Open-Textbook-Framework/
 ├── textbook-shared/          the shared class: every book's look and behaviour
 │   ├── textbook.cls
 │   ├── core/                 fonts, layout, headings, boxes, exercises, editions …
@@ -133,7 +133,7 @@ It's forgiving. If an edition fails, the script clears that edition's leftover b
 | Command | What it does |
 | --- | --- |
 | `./build-all.sh` | Builds all six editions, one after another. |
-| `./build-all.sh --parallel` | Builds all six at the same time. Much faster, but it is demanding on our CPU and RAM. `-p` works too. |
+| `./build-all.sh --parallel` | Builds all six at the same time. Much faster, but it is demanding on your CPU and RAM. `-p` works too. |
 | `./build-all.sh main-dark` | Builds just the one edition that you name. The `.tex` on the end is optional. |
 | `./build-all.sh main main-dyslexia` | Builds only the editions you name. The `.tex` on the end is optional. |
 | `./build-all.sh -p main-print main-dyslexia-print` | Builds only the named editions, at the same time. |
@@ -143,7 +143,7 @@ The question and key-term generators run before every build, whichever editions 
 
 ### Building from your editor
 
-If you are using an editor that builds on save, it likely runs `latexmk`, which builds only the standard edition. `latexmk main-dark.tex` (or any other edition's file) builds just that one edition. Neither command runs the generators, so run `build-all.sh` after you change a `questions.txt` file or your key terms to make sure it's reflected in your compiled pdf.
+If you are using an editor that builds on save, it likely runs `latexmk`, which builds only the standard edition. `latexmk main-dark.tex` (or any other edition's file) builds just that one edition. Neither command runs the generators, so run `build-all.sh` after you change a `questions.txt` file or your key terms to make sure it's reflected in your compiled PDF.
 
 <br>
 
@@ -228,7 +228,7 @@ Your book's own context box goes in `book/boxes.tex`, which is also where you ca
 
 | Tool | What it's for |
 | --- | --- |
-| `tools/lowpoly.py` | Makes a low-poly texture in the accent colour (I used for the review pages, but you can use it for anything else or nothing at all should you wish). |
+| `tools/lowpoly.py` | Makes a low-poly texture in the accent colour (I used it for the review pages, but you can use it for anything else or nothing at all should you wish). |
 | `tools/figlist.py` | Lists every figure with its caption, label, and the text in its drawing as a JSON. |
 | `tools/index_check.py` | Checks the index after a build: cross-references point somewhere, and indexed pages contain the word. |
 
@@ -249,7 +249,7 @@ Textbook-Development/
 └── systems-engineering-textbook/
 ```
 
-If you change something in `textbook-shared/` (a box style, the heading font, how worked examples are numbered) then **every book will pick it up at in next build**. Fix a problem once and it's fixed in every subject, and your students get one consistent look from year to year and subject to subject.
+If you change something in `textbook-shared/` (a box style, the heading font, how worked examples are numbered) then **every book will pick it up in the next build**. Fix a problem once and it's fixed in every subject, and your students get one consistent look from year to year and subject to subject.
 
 A change to the shared class is a change to every book, so rebuild them all and look through them before you send anything out. Anything a book needs only for itself stays in that book's own `book/` folder. A book's own files are always found before the shared ones, so subject colours, subject boxes and subject notation never leak into the other books.
 
