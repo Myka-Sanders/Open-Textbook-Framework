@@ -1,0 +1,125 @@
+% ------------------------------------------------------------------
+%  tb-colours.tex  -  shared box-colour families (all books).
+%  Brand colours live in each book's book/colours.tex.
+%  Every box carries a text label naming its type, so nothing relies on colour alone.
+%  (The box colours themselves are not guaranteed to be distinguishable for all readers.)
+% ------------------------------------------------------------------
+\usepackage[table]{xcolor}
+
+% Literal white and black: use these (not white / black) for anything that must keep its
+% printed colour in every edition, e.g. text on a coloured fill, or a black spectrum strip.
+\definecolor{PBtruewhite}{HTML}{FFFFFF}
+\definecolor{PBtrueblack}{HTML}{000000}
+
+% ---- Paper and ink for each edition ------------------------------------
+%   standard, print      white page, black ink (no change)
+%   dyslexia             #FFF4E5 page (warm off-white), #121212 ink (off-black)
+%   dark                 #121212 page, #FFFFFF ink
+%   dyslexia + dark      #121212 page, #FFF4E5 ink
+%   dyslexia + print     #FFFFFF page (plain paper), #121212 ink
+\def\PBpaperHTML{FFFFFF}\def\PBinkHTML{000000}
+\ifPBdyslexia \def\PBpaperHTML{FFF4E5}\def\PBinkHTML{121212}\fi
+\ifPBdark     \def\PBpaperHTML{121212}\ifPBdyslexia\def\PBinkHTML{FFF4E5}\else\def\PBinkHTML{FFFFFF}\fi\fi
+\ifPBprint    \def\PBpaperHTML{FFFFFF}\fi   % print keeps white paper (and the dyslexia ink, if set)
+\definecolor{PBpaper}{HTML}{\PBpaperHTML}
+\definecolor{PBink}{HTML}{\PBinkHTML}
+
+% When the paper or ink is not plain white / black, xcolor's "white" becomes the paper and
+% "black" the ink. Every tint (red!30, gray!20, colback=...!white), every darkening
+% (X!70!black, a lightening in dark mode) and every fill=white mask behind a label then
+% follows the page automatically, so diagrams need no edits. xcolor normally mixes
+% "X!30" with a built-in white, so that shortcut is switched off and it uses the named
+% colour instead. tb-editions.tex sets the page and text colour to match.
+\newif\ifPBpaperink
+\def\PBtmp{FFFFFF000000}\edef\PBtmpb{\PBpaperHTML\PBinkHTML}
+\ifx\PBtmp\PBtmpb\else\PBpaperinktrue\fi
+\ifPBpaperink
+  \expandafter\let\csname XC@clr@rgb@white\endcsname\relax
+  \expandafter\let\csname XC@clr@cmy@white\endcsname\relax
+  \expandafter\let\csname XC@clr@cmyk@white\endcsname\relax
+  \expandafter\let\csname XC@clr@hsb@white\endcsname\relax
+  \expandafter\let\csname XC@clr@gray@white\endcsname\relax
+  \expandafter\let\csname XC@clr@hsb@gray\endcsname\relax
+  \expandafter\let\csname XC@clr@hsb@black\endcsname\relax
+  \colorlet{white}{PBpaper}
+  \colorlet{black}{PBink}
+  \colorlet{gray}{PBink!50!PBpaper}   % keep gray half way between page and ink
+\fi
+
+% Brand colours (PBblue = headings/bands, PBaccent = numbers/accent) come from the book:
+%   book/colours.tex  (loaded below, after the box families)
+
+% ---- Box families (scheme E1) ----------------------------------------
+% Each family has one colour and one left-bar style (set in boxes.tex):
+%   learn this     blue    solid      key idea, definition (and the chapter outline box)
+% The chapter outcomes box ("In this chapter, you will") and the chapter summary are neutral grey, outside the families.
+%   practise this  green   dashed     worked example
+%   try this       brown   long dash  investigation
+%   check this     yellow  dash-dot   conventions vary
+%   take care      red     double     common mistake  (the only red box)
+%   not assessed   purple  dotted     physics in context, looking ahead, going further
+% Every box also carries a text label naming its type, so nothing relies on colour alone.
+\definecolor{FamLearn}{HTML}{0072B2}
+\definecolor{FamPractise}{HTML}{009E73}
+\definecolor{FamTry}{HTML}{8C6239}
+\definecolor{FamCheck}{HTML}{E6C200}
+\definecolor{FamCare}{HTML}{D00000}
+\definecolor{FamExtra}{HTML}{8E6BB8}
+\ifPBdark   % same hues, lifted to at least 7:1 against the #121212 page
+  \definecolor{FamLearn}{HTML}{56B4E9}
+  \definecolor{FamPractise}{HTML}{2CC79A}
+  \definecolor{FamTry}{HTML}{C99760}
+  \definecolor{FamCheck}{HTML}{F0CF3A}
+  \definecolor{FamCare}{HTML}{FF6B6B}
+  \definecolor{FamExtra}{HTML}{B9A0E0}
+\fi
+
+\colorlet{ColKey}{FamLearn}      % key ideas
+\colorlet{ColDef}{FamLearn}      % definitions
+\definecolor{ColSD}{HTML}{555555}  % chapter outcomes and chapter summary (neutral grey, not a family)
+\colorlet{ColEx}{FamPractise}    % worked examples
+\colorlet{ColPrac}{FamTry}       % investigations / practicals
+\colorlet{ColConv}{FamCheck}     % conventions that differ between books, data sheets and subjects
+\colorlet{ColWatch}{FamCare}     % common mistakes / exam traps
+\colorlet{ColCtx}{FamExtra}      % physics in context / history
+\colorlet{ColY12}{FamExtra}      % preview of Year 12 content
+\colorlet{ColExt}{FamExtra}      % going further: enrichment beyond the course
+
+% ---- Book colours: brand (PBblue, PBaccent) and any subject-specific colours ----
+\colorlet{PBgrid}{gray!25}   % graph grid lines (a book can change it in book/colours.tex)
+\input{book/colours}
+
+\colorlet{PBnum}{PBaccent!55!black}  % darker accent for numbers printed on white paper
+
+% ---- Print / high-contrast edition ---------------------------------
+% Headings, banners and numbers go black; box bars are darkened so they stay
+% visible on a mono printer. (Subject colours in book/colours.tex keep their own values.)
+\ifPBprint
+  \colorlet{PBblue}{black}     % the ink: #000000, or #121212 in the dyslexia print edition
+  \colorlet{PBaccent}{black}
+  \colorlet{PBnum}{black}
+  \colorlet{ColKey}{ColKey!70!black}
+  \colorlet{ColDef}{ColDef!70!black}
+  \colorlet{ColEx}{ColEx!70!black}
+  \colorlet{ColWatch}{ColWatch!70!black}
+  \colorlet{ColCtx}{ColCtx!70!black}
+  \colorlet{ColPrac}{ColPrac!70!black}
+  \colorlet{ColY12}{ColY12!70!black}
+  \colorlet{ColConv}{ColConv!60!black}
+  \colorlet{ColSD}{ColSD!70!black}
+  \colorlet{ColExt}{ColExt!70!black}
+\fi
+
+% PBband: the brand colour at full strength, for solid fills (chapter bands, exercise
+% banners) and for text printed on the accent band. Same as PBblue except in dark mode.
+\colorlet{PBband}{PBblue}
+
+% ---- Dark edition: lift colours used for text and lines ---------------
+% A book can supply book/colours-dark.tex to choose its own lifted colours (it is read
+% here, after the swap above, so "white" in it means the dark page). Without one, the
+% brand colour is lifted by mixing it with the ink.
+\ifPBdark
+  \definecolor{ColSD}{HTML}{A0A0A0}
+  \colorlet{PBnum}{PBaccent}
+  \IfFileExists{book/colours-dark.tex}{\input{book/colours-dark}}{\colorlet{PBblue}{PBblue!60!black}}
+\fi

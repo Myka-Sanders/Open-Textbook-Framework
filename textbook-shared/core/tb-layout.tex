@@ -1,0 +1,51 @@
+% ------------------------------------------------------------------
+%  layout.tex  -  A4, two columns, running heads, float parameters
+% ------------------------------------------------------------------
+\usepackage[a4paper,twoside,
+  inner=19mm,outer=15mm,top=24mm,bottom=22mm,
+  headheight=14pt,headsep=7mm,footskip=11mm,includehead]{geometry}
+
+\setlength{\columnsep}{8mm}
+\setlength{\columnseprule}{0pt}
+
+\usepackage{cuted}      % full-width material in the middle of a 2-column page ("strip")
+\usepackage{needspace}  % keep headings/questions with what follows
+\usepackage{etoolbox}
+
+% Typographic tidiness
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\emergencystretch}{2em}
+\flushbottom
+
+% Float placement (generous, so wide figures are not pushed away)
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.75}
+\renewcommand{\dbltopfraction}{.9}
+\renewcommand{\dblfloatpagefraction}{.75}
+
+% Full-width material anywhere on the page (non-floating).
+% Use for wide tables, callouts and diagrams that must stay next to their text.
+\newenvironment{fullwidth}{\begin{strip}}{\end{strip}}
+% A full-width diagram with breathing room above and below (and centred).
+% Use this, not bare fullwidth, for TikZ diagrams set between paragraphs.
+\newlength{\PBwidefigpad}\setlength{\PBwidefigpad}{.8\baselineskip}
+\newenvironment{widefigure}
+  {\begin{fullwidth}\centering\rule{0pt}{\PBwidefigpad}\par}% (a strut, because the strip drops leading space)
+  {\par\vspace*{\PBwidefigpad}\end{fullwidth}}
+
+% Running heads: even = page number + chapter, odd = section + page number
+\usepackage[headsepline]{scrlayer-scrpage}
+\clearpairofpagestyles
+\automark[section]{chapter}
+\renewcommand*{\chaptermarkformat}{\thechapter\enskip}
+\renewcommand*{\sectionmarkformat}{\thesection\enskip}
+\lehead{\sffamily\small\bfseries\pagemark\hspace{1.2em}\normalfont\sffamily\small\leftmark}
+\rohead{\sffamily\small\rightmark\hspace{1.2em}\bfseries\pagemark}
+\ofoot[\sffamily\small\bfseries\pagemark]{}      % page number on chapter-opening pages
+\setkomafont{headsepline}{\color{PBblue}}
+\setkomafont{pageheadfoot}{\sffamily\small}
+\renewcommand*{\chapterpagestyle}{scrplain}
+\pagestyle{scrheadings}

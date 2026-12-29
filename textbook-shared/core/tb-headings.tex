@@ -1,0 +1,199 @@
+% ------------------------------------------------------------------
+%  tb-headings.tex  -  chapter opener band, section styles, contents (shared)
+% ------------------------------------------------------------------
+\setcounter{secnumdepth}{2}   % number chapters, sections, subsections
+\setcounter{tocdepth}{1}      % contents: chapters + sections
+
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,decorations.pathreplacing,decorations.pathmorphing,positioning}
+\usepackage[european,siunitx]{circuitikz}
+
+% ---- sections ----------------------------------------------------
+\setkomafont{disposition}{\sffamily\bfseries\color{PBblue}}
+\setkomafont{section}{\Large}
+\setkomafont{subsection}{\large}
+\setkomafont{subsubsection}{\normalsize}
+\setkomafont{paragraph}{\normalsize}
+\renewcommand*{\sectionformat}{\color{PBnum}\thesection\enskip}
+\renewcommand*{\subsectionformat}{\color{PBnum}\thesubsection\enskip}
+\RedeclareSectionCommand[beforeskip=18pt plus 3pt minus 2pt, afterskip=3pt plus 1pt]{section}
+\RedeclareSectionCommand[beforeskip=12pt plus 2pt minus 1pt, afterskip=2pt plus 1pt]{subsection}
+\RedeclareSectionCommand[beforeskip=9pt plus 2pt minus 1pt,  afterskip=1pt]{subsubsection}
+\renewcommand*{\raggedsection}{\raggedright}
+
+% ---- chapter opener ---------------------------------------------
+% A full-bleed coloured band across the top of the page, drawn with TikZ
+% "remember picture" overlays, so it needs TWO compiles (latexmk does this).
+\ifPBprint\colorlet{PBbandtext}{black}\else\colorlet{PBbandtext}{PBtruewhite}\fi
+\newcommand*{\PBhdr}{}   % header image for the next unnumbered chapter (set before \chapter*)
+\newlength{\PBbandh}
+\setlength{\PBbandh}{26mm}      % band height measured down from the first text line
+\newlength{\PBimgh}             % depth of the band from the page top (set per chapter)
+\newsavebox{\PBimgbox}
+% \PBcoverimage{file}{width}{height}: scale the image, keeping its aspect ratio, so it
+% covers at least width x height (like CSS object-fit: cover); the band clip trims excess.
+\newcommand*{\PBcoverimage}[3]{%
+  \sbox{\PBimgbox}{\includegraphics[width=#2]{#1}}%
+  \ifdim\ht\PBimgbox<#3\relax\includegraphics[height=#3]{#1}\else\usebox{\PBimgbox}\fi}
+
+% #1 = chapter number ("" for unnumbered chapters), #2 = title
+\newcommand*{\PBchapterband}[2]{%
+  \par\noindent
+  \tikz[remember picture,overlay]{%
+    \path (0,0) coordinate (PBhere);
+    \ifPBprint
+      % print edition: no fill or photograph, just a heavy rule under the title
+      \draw[black,line width=1.6pt] ([yshift=-\PBbandh]PBhere) -- ++(\textwidth,0);
+      \def\PBhfile{}%
+    \else
+    \fill[PBband] (current page.north west)
+      rectangle ([yshift=-\PBbandh]current page.north east |- PBhere);
+    \edef\PBhfile{\ifx\relax#1\relax\PBhdr\else figures/headers/ch#1.jpg\fi}%
+    \ifx\PBhfile\empty\else\IfFileExists{\PBhfile}{%
+      \begin{scope}
+        \clip (current page.north west) rectangle ([yshift=-\PBbandh]current page.north east |- PBhere);
+        % Size the photo from the band's real depth (page top to band bottom), which
+        % varies by edition, so no bare band colour shows beneath it.
+        \path let \p1=(current page.north), \p2=(PBhere) in
+          \pgfextra{\global\PBimgh=\dimexpr\y1-\y2+\PBbandh\relax};
+        \node[anchor=north,inner sep=0pt] at (current page.north)
+          {\PBcoverimage{\PBhfile}{\paperwidth}{\PBimgh}};
+        \fill[PBband,opacity=.35] (current page.north west) rectangle ([yshift=-\PBbandh]current page.north east |- PBhere);
+      \end{scope}}{}\fi
+    \fi
+    \path let \p1=(current page.north), \p2=(PBhere) in
+      coordinate (PBmid) at (\x2,{(\y1+\y2-\PBbandh)/2});
+    \ifx\relax#1\relax
+      \node[anchor=west,PBbandtext,text width=\textwidth,inner sep=0pt]
+        at (PBmid)
+        {\sffamily\bfseries\fontsize{26}{29}\selectfont\raggedright #2};
+    \else
+      \node[anchor=west,PBaccent,inner sep=0pt]
+        at (PBmid)
+        {\sffamily\bfseries\fontsize{66}{66}\selectfont #1};
+      \node[anchor=west,PBbandtext,text width=.76\textwidth,inner sep=0pt]
+        at ([xshift=.2\textwidth]PBmid)
+        {\sffamily\bfseries\fontsize{26}{29}\selectfont\raggedright #2};
+    \fi
+  }%
+  \par\vspace*{\PBbandh}%
+  \gdef\PBhdr{}%
+}
+
+\renewcommand*{\chapterlinesformat}[3]{%
+  \ifx\relax#2\relax
+    \PBchapterband{}{#3}%
+  \else
+    \PBchapterband{\thechapter}{#3}%
+  \fi
+}
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=0pt]{chapter}
+\renewcommand*{\chapterheadstartvskip}{}
+\renewcommand*{\chapterheadendvskip}{\vspace{5mm}}
+\setkomafont{chapter}{\normalfont}
+
+% ---- contents -----------------------------------------------------
+\DeclareTOCStyleEntries[
+  raggedentrytext, linefill=\hfill, dynnumwidth,
+  entryformat=\sffamily
+]{tocline}{section,subsection}
+\DeclareTOCStyleEntry[
+  entryformat=\sffamily\bfseries\color{PBblue},
+  beforeskip=.7em plus .2em,
+  indent=0pt, numwidth=2em, dynnumwidth=false
+]{tocline}{chapter}
+
+% ---- unit separator pages ----------------------------------------
+% \PBunit{image no.}{year}{semester}{title}{list of chapters}  (image figures/units/unit<image no.>.jpg)
+\DeclareTOCStyleEntry[
+  entryformat=\sffamily\bfseries\large\color{PBblue},
+  beforeskip=1.4em plus .3em, indent=0pt, numwidth=0pt, dynnumwidth=false, linefill=\hfill
+]{tocline}{part}
+\newcommand{\PBunit}[5]{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{part}{Year #2, Semester #3\enspace\textendash\enspace#4}%
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at (current page.north west)
+      {\ifPBprint\rule{0pt}{\paperheight}\else\IfFileExists{figures/units/unit#1.jpg}{\includegraphics[width=\paperwidth,height=\paperheight]{figures/units/unit#1.jpg}}{\color{PBband}\rule{\paperwidth}{\paperheight}}\fi};
+    \node[anchor=north west,text=PBbandtext,text width=.8\paperwidth,inner sep=0pt]
+      at ($(current page.north west)+(22mm,-30mm)$)
+      {\sffamily{\fontsize{26}{30}\selectfont\bfseries\color{PBaccent}YEAR #2\enspace\textperiodcentered\enspace SEMESTER}\\[3mm]
+       {\fontsize{120}{110}\selectfont\bfseries\color{PBaccent}#3}\\[8mm]
+       {\fontsize{34}{38}\selectfont\bfseries\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 #4\par}\vspace{8mm}
+       {\large\baselineskip=24pt\relax #5\par}};
+  \end{tikzpicture}%
+  \clearpage}
+
+% TOC: room for three-digit page numbers in bold
+\makeatletter\renewcommand*{\@pnumwidth}{2.4em}\makeatother
+
+% ---- review pages -------------------------------------------------
+% Area-of-study reviews start on a new page under an aqua band, so they are not
+% mistaken for a section of new content.
+% \PBreview{chapter range}{area title}{label}
+\newlength{\PBrevbandh}
+\setlength{\PBrevbandh}{20mm}
+\newcommand*{\PBreviewband}[2]{%
+  \par\noindent
+  \tikz[remember picture,overlay]{%
+    \path (0,0) coordinate (PBhere);
+    \ifPBprint
+      \draw[black,line width=1.6pt] ([yshift=-\PBrevbandh]PBhere) -- ++(\textwidth,0);
+    \else
+    \fill[PBaccent] (current page.north west)
+      rectangle ([yshift=-\PBrevbandh]current page.north east |- PBhere);
+    % decorative pattern: low-poly triangle texture (tools/lowpoly.py), the same on every review
+    \begin{scope}
+      \clip (current page.north west) rectangle ([yshift=-\PBrevbandh]current page.north east |- PBhere);
+      \IfFileExists{figures/headers/review-lowpoly.png}{%
+      \node[anchor=north west,inner sep=0pt] at (current page.north west)
+        {\includegraphics[width=\paperwidth]{figures/headers/review-lowpoly.png}};}{}
+    \end{scope}
+    \fi
+    \path let \p1=(current page.north), \p2=(PBhere) in
+      coordinate (PBmid) at (\x2,{(\y1+\y2-\PBrevbandh)/2});
+    \node[anchor=west,PBband,inner sep=0pt] at (PBmid)
+      {\sffamily\bfseries\fontsize{30}{32}\selectfont Review};
+    \node[anchor=west,PBband,text width=.7\textwidth,inner sep=0pt]
+      at ([xshift=.26\textwidth]PBmid)
+      {\color{PBband}\hypersetup{linkcolor=PBband}% links in #1 would otherwise take the (lifted) link colour
+       \sffamily\bfseries\fontsize{15}{18}\selectfont\raggedright #1\\[1mm]
+       {\fontsize{12}{14}\selectfont\mdseries #2}};
+  }%
+  \par\vspace*{\PBrevbandh}\vspace{4mm}%
+}
+\newcommand*{\PBreview}[3]{%
+  \par\vspace*{0pt}\clearpage
+  \ifPBdyslexia\PBreviewband{#1}{#2}\else\twocolumn[\PBreviewband{#1}{#2}]\fi
+  \thispagestyle{plain}%
+  \phantomsection\label{#3}%
+  \global\PBreviewmodetrue
+  \addtocontents{toc}{\protect\addvspace{6pt}}\addcontentsline{toc}{section}{\protect\textit{Review \textendash\ #1}}%
+  \markboth{Review \textendash\ #1}{Review \textendash\ #1}%
+}
+
+% Leave review mode at the start of every chapter.
+\pretocmd{\chapter}{\global\PBreviewmodefalse}{}{}
+
+% ---- general divider page (added for the series; \PBunit above is unchanged) ----
+% \PBdivider{image file stem}{kicker}{big text}{title}{list of chapters}
+% e.g. \PBdivider{foundations}{BEFORE YOU START}{0}{Foundations}{Chapter 1 ...}
+% Image: figures/units/<stem>.jpg if present, otherwise a plain brand-colour page.
+\newcommand{\PBdivider}[5]{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{part}{#4}%
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at (current page.north west)
+      {\ifPBprint\rule{0pt}{\paperheight}\else\IfFileExists{figures/units/#1.jpg}{\includegraphics[width=\paperwidth,height=\paperheight]{figures/units/#1.jpg}}{\color{PBband}\rule{\paperwidth}{\paperheight}}\fi};
+    \node[anchor=north west,text=PBbandtext,text width=.8\paperwidth,inner sep=0pt]
+      at ($(current page.north west)+(22mm,-30mm)$)
+      {\sffamily{\fontsize{26}{30}\selectfont\bfseries\color{PBaccent}#2}\\[3mm]
+       {\fontsize{120}{110}\selectfont\bfseries\color{PBaccent}#3}\\[8mm]
+       {\fontsize{34}{38}\selectfont\bfseries\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 #4\par}\vspace{8mm}
+       {\large\baselineskip=24pt\relax #5\par}};
+  \end{tikzpicture}%
+  \clearpage}

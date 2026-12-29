@@ -1,0 +1,11 @@
+% ------------------------------------------------------------------
+%  access.tex  -  accessibility helpers
+%  Alt text: every figure and every diagram in an exercise is wrapped in
+%     \PBaltbegin{plain-text description}% ... \PBaltend
+%  which writes the description into the PDF as alternative text (/Alt) for
+%  screen readers. Use plain words only (no maths, no % or #).
+%  RULE: whenever a figure or diagram is changed, update its description.
+% ------------------------------------------------------------------
+\usepackage{accsupp}
+\newcommand{\PBaltbegin}[1]{\BeginAccSupp{method=pdfstringdef,unicode,Alt={#1}}}
+\newcommand{\PBaltend}{\EndAccSupp{}}

@@ -1,0 +1,21 @@
+% ------------------------------------------------------------------
+%  tb-maths.tex  -  equations and units (shared).  Subject notation goes in book/extras.tex
+% ------------------------------------------------------------------
+\usepackage{mathtools}
+\usepackage{siunitx}
+\sisetup{
+  per-mode            = power,       % m s^{-1}, as used in Australian senior physics
+  exponent-product    = \times,
+  output-decimal-marker = {.},
+  group-minimum-digits = 5,
+  separate-uncertainty = true,
+}
+
+% Equations are numbered by chapter: (2.1), (2.2) ...
+\numberwithin{equation}{chapter}
+
+% Handy shortcuts
+\newcommand{\vect}[1]{\symbf{#1}}                 % vectors in bold
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}     % \abs{x}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}           % upright differential
+

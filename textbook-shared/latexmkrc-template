@@ -1,0 +1,7 @@
+# latexmkrc for a book in the textbook series.
+# Copy into the book folder as  latexmkrc.  The shared class lives in ../textbook-shared
+# Keep '.' FIRST in TEXINPUTS. textbook-shared is searched recursively, so without it
+# \input{book/colours} etc. can pick up the wrong book/ files from inside textbook-shared.
+$pdf_mode = 4;            # LuaLaTeX
+$ENV{'TEXINPUTS'} = '.:../textbook-shared//:' . ($ENV{'TEXINPUTS'} // '');
+$ENV{'LUAINPUTS'} = '../textbook-shared/tools//:' . ($ENV{'LUAINPUTS'} // '');

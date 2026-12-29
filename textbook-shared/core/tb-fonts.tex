@@ -1,0 +1,30 @@
+% ------------------------------------------------------------------
+%  fonts.tex  -  LuaLaTeX + fontspec + unicode-math
+%  Body: TeX Gyre Pagella (Palatino-style).  Headings/boxes: Fira Sans,
+%  falling back to TeX Gyre Heros.  Maths: TeX Gyre Pagella Math,
+%  falling back to Latin Modern Math.  All are free fonts shipped with
+%  a full TeX Live / Overleaf installation.
+% ------------------------------------------------------------------
+\usepackage[australian]{babel}
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\usepackage{unicode-math}
+
+\setmainfont{TeX Gyre Pagella}
+\IfFontExistsTF{Fira Sans}
+  {\setsansfont{Fira Sans}}
+  {\setsansfont{TeX Gyre Heros}}
+\IfFontExistsTF{TeX Gyre Pagella Math}
+  {\setmathfont{TeX Gyre Pagella Math}
+   % No free bold Pagella Math exists, so the bold maths version is an emboldened copy
+   % (LuaTeX's FakeBold). Used by \boldmath, e.g. in key equations.
+   \setmathfont{TeX Gyre Pagella Math}[version=bold,FakeBold=2]}
+  {\setmathfont{Latin Modern Math}
+   \setmathfont{Latin Modern Math}[version=bold,FakeBold=2]}
+\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+% Upright letters in maths (\mathrm) need a definition in the bold maths version too.
+\setmathrm{TeX Gyre Pagella}
+\setboldmathrm{TeX Gyre Pagella}[UprightFont=*-Bold,ItalicFont=*-BoldItalic]
+
+\usepackage{microtype}
+\usepackage{csquotes}

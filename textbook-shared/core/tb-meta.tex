@@ -1,0 +1,25 @@
+% ------------------------------------------------------------------
+%  tb-meta.tex  -  licence, build stamp and PDF metadata (shared).
+%  Title, subtitle, version and author come from book/meta.tex.
+% ------------------------------------------------------------------
+\input{book/meta}
+% ---- Version -------------------------------------------------------
+% \bookversion is set by hand and changes only for large-scale curriculum
+% revisions ("Initial version", then "Revision 1", "Revision 2", ...).
+% Smaller changes are identified by the build line, which is generated
+% automatically: a 6-character fingerprint of every .tex source file
+% (it changes whenever any source changes, and only then) and the build
+% date and time.  See tools/build-fingerprint.lua.
+% A book may keep its own fingerprint tool in tools/; otherwise the shared one is used.
+\IfFileExists{tools/build-fingerprint.lua}
+  {\directlua{dofile("tools/build-fingerprint.lua")}}
+  {\directlua{dofile(kpse.find_file("tb-build-fingerprint.lua","lua") or kpse.find_file("tb-build-fingerprint.lua"))}}
+\newcommand{\bookbuild}{Build \PBfingerprint\ \textperiodcentered\ \PBbuildstamp}
+
+\newcommand{\licencename}{Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC~BY-NC-SA~4.0)} 
+%This template is licensed under CC BY-NC-SA 4.0, but you can release the content of your book under a different license so long as you do not profit of it.
+%If you want to make money off your product, you need to find a different template.
+\newcommand{\licenceshort}{CC BY-NC-SA 4.0}
+\newcommand{\licenceurl}{https://creativecommons.org/licenses/by-nc-sa/4.0/}
+
+\hypersetup{pdftitle={\booktitle: \booksubtitle},pdfauthor={\bookauthor},pdfsubject={\bookversion, build \PBfingerprint\space (\PBbuildstamp)}}

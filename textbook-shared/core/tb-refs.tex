@@ -1,0 +1,27 @@
+% ------------------------------------------------------------------
+%  refs.tex  -  index, hyperlinks, cross-references (load last)
+% ------------------------------------------------------------------
+\usepackage{imakeidx}
+\makeindex[intoc,title=Index]
+
+\ifdigitaledition
+  \usepackage[colorlinks=true,linkcolor=PBblue,citecolor=PBblue,urlcolor=ColKey,
+              bookmarksnumbered]{hyperref}
+\else
+  \usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\fi
+\usepackage[nameinlink,capitalise]{cleveref}
+\crefname{workedexample}{worked example}{worked examples}
+\crefname{exercise}{exercise}{exercises}
+\crefname{equation}{equation}{equations}
+% Appendices are chapters after \appendix; without this, \cref prints "Chapter F" for them.
+\crefname{appendix}{Appendix}{Appendices}
+\makeatletter\g@addto@macro\appendix{\crefalias{chapter}{appendix}}\makeatother
+
+% Unique hyperlink anchors for questions and worked examples (their printed numbers
+% repeat between chapters, so the anchors must include the chapter and exercise).
+\providecommand*{\theHexercise}{\theHchapter.\arabic{exercise}}
+\providecommand*{\theHquestion}{}
+\renewcommand*{\theHquestion}{\theHexercise.\arabic{question}}
+\providecommand*{\theHworkedexample}{}
+\renewcommand*{\theHworkedexample}{\theHchapter.\arabic{workedexample}}

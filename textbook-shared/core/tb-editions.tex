@@ -1,0 +1,44 @@
+% ------------------------------------------------------------------
+%  editions.tex  -  overrides for the alternative editions (see main.tex)
+%  Loaded last, so it can change anything set earlier in the preamble.
+%  The print / high-contrast and dark editions are handled where each colour or band
+%  is defined (colours.tex, boxes.tex, headings.tex), via \ifPBprint and \ifPBdark.
+% ------------------------------------------------------------------
+\ifPBdyslexia
+  % One column of comfortable length (about 70 characters a line at 12 pt).
+  \geometry{inner=28mm,outer=28mm,top=24mm,bottom=24mm}
+  % Sans-serif body text with open, distinct letter shapes.
+  \setmainfont{Fira Sans}[Scale=0.96]
+  % 1.5 line spacing.
+  \usepackage{setspace}
+  \setstretch{1.5}
+  % Ragged right (even word spacing) and no hyphenation, in the text and in boxes.
+  \usepackage{ragged2e}
+  \tcbset{halign=flush left}
+  \AtBeginDocument{%
+    \RaggedRight
+    \hyphenpenalty=10000 \exhyphenpenalty=10000 \uchyph=0
+    \setlength{\parindent}{0pt}}
+  % Emphasis in bold rather than italics, which many dyslexic readers find harder to read.
+  \DeclareTextFontCommand{\emph}{\bfseries}
+  % Full-width material needs no special handling in one column.
+  \renewenvironment{fullwidth}{\par}{\par}
+\fi
+
+% ---- Paper and ink (dyslexia, dark, dyslexia + dark) ----------------------
+% Colours are set in tb-colours.tex (paper/ink, lifted families) and by PBband /
+% PBtruewhite in the headings and banners. Here: the page and default text colour.
+\ifPBpaperink
+  \pagecolor{PBpaper}
+  \color{PBink}
+\fi
+% Dark edition: the TikZ ball shading's highlight and shadow must stay literal white and
+% black, or shaded spheres would be lit from inside.
+\ifPBdark
+  \pgfdeclareradialshading[tikz@ball]{ball}{\pgfqpoint{-10bp}{10bp}}{%
+    color(0bp)=(tikz@ball!15!PBtruewhite);
+    color(9bp)=(tikz@ball!75!PBtruewhite);
+    color(18bp)=(tikz@ball!70!PBtrueblack);
+    color(25bp)=(tikz@ball!50!PBtrueblack);
+    color(50bp)=(PBtrueblack)}
+\fi

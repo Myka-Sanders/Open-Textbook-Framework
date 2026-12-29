@@ -1,0 +1,254 @@
+% ------------------------------------------------------------------
+%  tb-boxes.tex  -  callouts (tcolorbox), shared.  Subject boxes: book/boxes.tex.  Most boxes break across columns/pages.
+%
+%  keyidea         [title]   a statement every student must leave with
+%  definition      [term]    a formal definition
+%  workedexample   [title]   numbered; question above \tcblower, solution below
+%  workedexample*  [title]   the same, but may break across columns (long, multi-part examples)
+%  westeps                   Thinking | Working steps inside a worked solution (\westep, \wepart)
+%  tryyourself     {key}     practice question after a worked example; solution: \tysol{key} in tysolutions
+%  watchout        [title]   common mistakes, invalid answers, exam traps
+%  <subject>context [title]  history, applications, "did you know" (named per book)
+%  investigation   [title]   practical work
+%  yeartwelve      [title]   Year 12 content previewed in the Year 11 chapters
+%  studydesign     [title]   learning outcomes for the chapter (\item list inside)
+%  chapteroutline  [title]   "In this chapter" list for the chapter opener
+%  chaptersummary  [title]   full-width summary at the end of a chapter
+%  keyequation               a boxed, (optionally numbered) equation
+%
+%  For any other box that must span both columns, wrap it in
+%  \begin{fullwidth}...\end{fullwidth}.
+% ------------------------------------------------------------------
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Box background tint and title colour (the print edition uses white and black).
+\ifPBprint \def\PBboxtint{0}\def\PBlowtint{0}\def\PBtitlemix{0}\else \def\PBboxtint{8}\def\PBlowtint{3}\def\PBtitlemix{45}\fi
+% Dark edition: a slightly stronger tint so boxes still read as panels on the dark page.
+% ("white" is the page and "black" the ink there, so the titles become pale, not dark.)
+\ifPBdark \def\PBboxtint{12}\def\PBlowtint{5}\def\PBtitlemix{55}\fi
+
+% Shared look.  #1 = colour name
+\tcbset{
+  physbox/.style={
+    enhanced, breakable, sharp corners=all,
+    boxrule=0pt, frame hidden,
+    colback=#1!\PBboxtint!white,
+    left=3.4mm, right=2.4mm, top=1.6mm, bottom=1.8mm,
+    before skip=.7\baselineskip plus 2pt, after skip=.7\baselineskip plus 2pt,
+    fonttitle=\sffamily\bfseries\small,
+    coltitle=#1!\PBtitlemix!black,
+    attach title to upper={\par\nopagebreak\vspace{.15\baselineskip}},
+    segmentation style={dashed,#1!70!black,line width=.5pt},
+  },
+}
+
+% Left-bar styles, one per family (see colours.tex).  Usage: bar solid=ColKey
+\tcbset{
+  bar solid/.style   ={borderline west={2.6pt}{0pt}{#1}},
+  bar dashed/.style  ={borderline west={2.6pt}{0pt}{#1,dash pattern=on 4pt off 2.5pt}},
+  bar longdash/.style={borderline west={2.6pt}{0pt}{#1,dash pattern=on 8pt off 2.5pt}},
+  bar dashdot/.style ={borderline west={2.6pt}{0pt}{#1,dash pattern=on 5pt off 1.6pt on 1.4pt off 1.6pt}},
+  bar dotted/.style  ={borderline west={2.6pt}{0pt}{#1,dash pattern=on 1.2pt off 1.8pt}},
+  bar double/.style  ={borderline west={1.2pt}{0pt}{#1},borderline west={1.2pt}{2.8pt}{#1}},
+}
+
+% Every box title names the box type, then (optionally) a short topic after an en dash.
+\newcommand{\PBboxtitle}[2]{{\hyphenpenalty=10000\exhyphenpenalty=10000\relax #1\ifblank{#2}{}{\ \textnormal{--}\ #2}\par}}
+\newtcolorbox{keyidea}[1][]{physbox=ColKey, bar solid=ColKey, title={\PBboxtitle{Key idea}{#1}}}
+\newtcolorbox{definition}[1][]{physbox=ColDef, bar solid=ColDef, title={\PBboxtitle{Definition}{#1}}}
+\newtcolorbox{watchout}[1][]{physbox=ColWatch, bar double=ColWatch, title={\PBboxtitle{Common mistake}{#1}}}
+% The subject's "in context" box is defined in book/boxes.tex with
+%   \PBcontextbox{envname}{Label}     e.g. \PBcontextbox{physicscontext}{Physics in context}
+\newcommand{\PBcontextbox}[2]{\newtcolorbox{#1}[1][]{physbox=ColCtx, bar dotted=ColCtx, title={\PBboxtitle{#2}{##1}}}}
+\newtcolorbox{investigation}[1][]{physbox=ColPrac, bar longdash=ColPrac, title={\PBboxtitle{Investigation}{#1}}}
+% Year 12 preview: Year 12 content included early so students can see what is coming.
+% Not assessed in Year 11.  Usage: \begin{yeartwelve}[optional title]...\end{yeartwelve}
+\newtcolorbox{yeartwelve}[1][]{physbox=ColY12, bar dotted=ColY12, title={\PBboxtitle{Looking ahead}{Year 12 content, not assessed in Year 11}}}
+% Conventions: where books, data sheets or other subjects label, name or define something differently.
+\newtcolorbox{conventions}[1][]{physbox=ColConv, bar dashdot=ColConv, title={\PBboxtitle{Conventions vary}{#1}}}
+% Going further: enrichment beyond the course (calculus, chemistry links, deeper explanations). Not assessed.
+\newtcolorbox{goingfurther}[1][]{physbox=ColExt, bar dotted=ColExt, title={\PBboxtitle{Going further}{\ifblank{#1}{not assessed}{#1 (not assessed)}}}}
+
+% Worked examples are numbered per chapter: 2.1, 2.2, ...  They do not split across
+% columns (keeps the "Solution" label with its working); very long examples can be
+% allowed to break by adding the option  breakable  to that one box.
+\newcounter{workedexample}[chapter]
+\newtcolorbox[use counter=workedexample]{workedexample}[1][]{
+  physbox=ColEx, bar dashed=ColEx, breakable=false,
+  title={Worked example\ifnum\value{chapter}>0\ \theworkedexample\fi\ifblank{#1}{}{\ \textnormal{--}\ #1}},
+  lowerbox=visible,
+  colbacklower=ColEx!\PBlowtint!white,
+  before lower={{\sffamily\bfseries\small\color{ColEx!\PBtitlemix!black}Solution}\par\vspace{.15\baselineskip}},
+}
+% A long (usually multi-part) worked example that may break across columns and pages.
+% Same counter and look as workedexample.  Usage: \begin{workedexample*}[title] ... \end{workedexample*}
+\newtcolorbox[use counter=workedexample]{workedexample*}[1][]{
+  physbox=ColEx, bar dashed=ColEx, breakable,
+  title={Worked example\ifnum\value{chapter}>0\ \theworkedexample\fi\ifblank{#1}{}{\ \textnormal{--}\ #1}},
+  lowerbox=visible,
+  colbacklower=ColEx!\PBlowtint!white,
+  before lower={{\sffamily\bfseries\small\color{ColEx!\PBtitlemix!black}Solution}\par\vspace{.15\baselineskip}},
+}
+% (must come after \newtcolorbox, which resets the counter's format to plain numbers)
+\renewcommand*{\theworkedexample}{\thechapter.\arabic{workedexample}}
+
+% ---- Worked-example steps: Thinking | Working ------------------------------------------
+%  In the solution (below \tcblower) of a worked example:
+%    \begin{westeps}
+%      \wepart{(a) Find the ...}                 a part of a multi-part example (optional)
+%      \westep{why this step is taken}{the working}
+%    \end{westeps}
+%  The thinking sits in a narrow left column and the working beside it.  When the working
+%  is too wide for its column, that step is set with the working below the thinking.
+\usepackage{varwidth}
+\newlength{\PBthinkw}
+\newlength{\PBworkw}
+\newlength{\PBstepgap}\setlength{\PBstepgap}{3mm}
+\newsavebox{\PBworkbox}
+\newif\ifPBfirststep
+\newcommand{\PBthinkfont}{\sffamily\small\raggedright}
+\newcommand{\PBstepsep}{\par\vspace{.3\baselineskip}\noindent
+  \tikz{\draw[ColEx!70!black,dashed,line width=.3pt] (0,0)--(\linewidth,0);}\par\vspace{.15\baselineskip}}
+\newenvironment{westeps}
+  {\par\setlength{\PBthinkw}{.42\linewidth}%
+   \setlength{\PBworkw}{\dimexpr\linewidth-\PBthinkw-\PBstepgap\relax}%
+   \global\PBfirststeptrue
+   \noindent{\sffamily\footnotesize\bfseries\color{ColEx!\PBtitlemix!black}%
+     \makebox[\PBthinkw][l]{Thinking}\hspace{\PBstepgap}Working}\par\nopagebreak\vspace{.1\baselineskip}}
+  {\par}
+\newcommand{\PBworksetup}{\raggedright\setlength{\lineskip}{4pt}\setlength{\lineskiplimit}{3pt}}
+\newcommand{\westep}[2]{%
+  \par\ifPBfirststep\global\PBfirststepfalse\else\PBstepsep\fi
+  \sbox\PBworkbox{\begin{varwidth}{\linewidth}\PBworksetup #2\end{varwidth}}%
+  \noindent
+  \ifdim\wd\PBworkbox>\PBworkw
+    \begin{minipage}[t]{\linewidth}\PBthinkfont #1\end{minipage}\par\nopagebreak
+    \vspace{.2\baselineskip}\noindent\hspace*{1em}%
+    \begin{minipage}[t]{\dimexpr\linewidth-1em\relax}\PBworksetup #2\end{minipage}%
+  \else
+    \begin{minipage}[t]{\PBthinkw}\PBthinkfont #1\end{minipage}\hspace{\PBstepgap}%
+    \begin{minipage}[t]{\PBworkw}\PBworksetup #2\end{minipage}%
+  \fi\par}
+\newcommand{\wepart}[1]{%
+  \par\ifPBfirststep\else\PBstepsep\fi
+  \noindent{\sffamily\bfseries\small #1}\par\nopagebreak\vspace{.15\baselineskip}%
+  \global\PBfirststeptrue}
+
+% ---- Try this yourself: a practice question straight after a worked example -------------
+%  Takes the number of the worked example it follows.  The argument is a label key, used by
+%  \tysol{key} in the chapter's worked solutions.
+% \label alone would record the last stepped counter (the section), so set the label text to
+% the worked-example number first; \tysol{key} then prints the same number as the box title.
+\makeatletter
+\newcommand{\PBtylabel}[1]{\protected@edef\@currentlabel{\theworkedexample}\label{ty:#1}}
+\makeatother
+\newtcolorbox{tryyourself}[1]{
+  physbox=ColEx, bar dashed=ColEx, breakable=false, colback=ColEx!\PBlowtint!white,
+  title={Try this yourself\ifnum\value{chapter}>0\ \theworkedexample\fi\PBtylabel{#1}},
+}
+\newcommand{\tysol}[1]{\par\addvspace{.5\baselineskip}\needspace{3\baselineskip}\noindent
+  {\sffamily\bfseries\color{PBblue}\ref{ty:#1}}\par\nopagebreak}
+\newenvironment{tysolutions}
+  {\par\addvspace{.6\baselineskip}\noindent{\sffamily\bfseries\color{PBblue}\large Try this yourself}\par\nopagebreak
+   \small\setlength{\parskip}{.2\baselineskip}}
+  {\par}
+
+% Lists used inside boxes
+\newlist{PBdots}{itemize}{1}
+\setlist[PBdots]{label={\textcolor{ColSD}{\scriptsize$\blacktriangleright$}},
+  leftmargin=1.3em, itemsep=.2\baselineskip, topsep=0pt, parsep=0pt, partopsep=0pt}
+
+\newenvironment{studydesign}[1][In this chapter, you will]
+  {\begin{tcolorbox}[physbox=ColSD, bar solid=ColSD, breakable=false, title={#1}]\begin{PBdots}}
+  {\end{PBdots}\end{tcolorbox}}
+\newenvironment{chapteroutline}[1][In this chapter]
+  {\begin{tcolorbox}[physbox=ColKey, bar solid=ColKey, breakable=false, title={#1}]\begin{PBdots}}
+  {\end{PBdots}\end{tcolorbox}}
+\newenvironment{chaptersummary}[1][Chapter summary]
+  {\clearpage\begin{fullwidth}\begin{tcolorbox}[physbox=ColSD, bar solid=ColSD, breakable=false, title={#1}]\begin{PBdots}}
+  {\end{PBdots}\end{tcolorbox}\end{fullwidth}}
+
+% Boxed equation.  Works with \[ ... \] and equation (numbered).
+\newtcolorbox{keyequation}{
+  blanker, breakable=false,
+  before skip=1.1\baselineskip, after skip=1.1\baselineskip,
+  halign=center,
+  before upper={\boldmath\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}%
+                \setlength{\abovedisplayshortskip}{5pt}\setlength{\belowdisplayshortskip}{5pt}},
+}
+
+% Inline term: bold in the brand colour, and added to the index.
+% The optional argument gives a different index entry, e.g. \term[daughter nucleus]{daughter},
+% so that every index entry makes sense on its own.
+\NewDocumentCommand{\term}{o m}{\textbf{\textcolor{PBblue}{#2}}\IfValueTF{#1}{\index{#1}}{\index{#2}}}
+
+% Family heading for the box key in "How to use this book": \PBfamily{Learn this}{solid bar}
+\newcommand{\PBfamily}[2]{\par\addvspace{.5\baselineskip}\noindent{\sffamily\bfseries\small\color{PBblue}#1}{\sffamily\small\ (#2)}\par\nopagebreak}
+
+% ---- Subject boxes (each book) ----
+\input{book/boxes}
+
+% ------------------------------------------------------------------
+%  Key terms (end of each chapter) and glossary (back matter)
+%  \PBktmark{index form}   records the page of a key term in the .aux file
+%                          (a book's \term can call it; see Physics book/extras.tex)
+%  \keyterm{index form}    an invisible key term: indexed and listed, not printed
+%                          (for a term defined only in a box or section title)
+%  keyterms                box of \ktitem{index form}{shown text} entries, written by a
+%                          book's tools/keyterms.py into chapters/chXX/keyterms.tex
+%  glossarylist            the glossary: \glossletter{A} and \glossentry{term}{definition}{chapter}
+% ------------------------------------------------------------------
+\makeatletter
+\RequirePackage{multicol}
+\newcommand{\PBktpage}[3]{\ifcsname PBkt@#1@\detokenize{#2}\endcsname\else
+  \expandafter\gdef\csname PBkt@#1@\detokenize{#2}\endcsname{#3}\fi}
+\newcommand{\PBktmark}[1]{\protected@write\@auxout{}{\string\PBktpage{\thechapter}{\detokenize{#1}}{\thepage}}}
+\NewDocumentCommand{\keyterm}{m}{\index{#1}\PBktmark{#1}}
+% Full page width (like the chapter summary it follows), in three balanced columns.
+% Inside one page column, a long list split across the columns and ran out of the box:
+% multicols cannot break inside a tcolorbox. (One-column editions: fullwidth is a no-op.)
+\newenvironment{keyterms}
+  {\par\begin{fullwidth}\begin{tcolorbox}[physbox=ColSD, bar solid=ColSD, breakable=false, title={Key terms}]%
+   \small\setlength{\parindent}{0pt}\setlength{\multicolsep}{0pt}%
+   \begin{multicols}{3}\raggedright}
+  {\end{multicols}\end{tcolorbox}\end{fullwidth}}
+\newcommand{\ktitem}[2]{\textbf{\textcolor{PBblue}{#2}}%
+  \ifcsname PBkt@\thechapter @\detokenize{#1}\endcsname
+    \nobreak\enspace{\footnotesize\color{gray}\csname PBkt@\thechapter @\detokenize{#1}\endcsname}\fi\par}
+\newenvironment{glossarylist}
+  {\small\setlength{\parindent}{0pt}\setlength{\parskip}{2.5pt}\raggedright}
+  {\par}
+\newcommand{\glossletter}[1]{\par\addvspace{8pt}{\sffamily\bfseries\large\color{PBblue}#1}\par\nopagebreak[4]\vspace{2pt}}
+\newcommand{\glossentry}[3]{\hangindent=1em\textbf{\textcolor{PBblue}{#1}}\enspace#2\ {\color{gray}(Ch.~#3)}\par}
+\makeatother
+
+% ------------------------------------------------------------------
+%  equationcard: a key equation on a light card, with a line under it giving
+%  each symbol, its meaning and its SI unit (an alternative to keyequation).
+%    \begin{equationcard}
+%      \[ v=f\lambda \]
+%      \eqsymbols{\eqsym{$v$}{wave speed}{\unit{\metre\per\second}} \eqsep \eqsym{$f$}{frequency}{\unit{\hertz}}}
+%    \end{equationcard}
+%  Leave the third argument of \eqsym empty to print no unit.
+% ------------------------------------------------------------------
+\newtcolorbox{equationcard}{
+  enhanced, breakable=false, sharp corners,
+  colback=\ifPBprint white\else PBblue!\PBlowtint!white\fi,
+  colframe=\ifPBprint black\else PBblue!55!white\fi,
+  boxrule=0.5pt, left=2.4mm, right=2.4mm, top=0.6mm, bottom=1.6mm,
+  before skip=1.1\baselineskip, after skip=1.1\baselineskip,
+  halign=center,
+  before upper={\boldmath\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}%
+                \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}},
+}
+\newcommand{\eqsymbols}[1]{\par\vspace{1pt}{\color{\ifPBprint black\else PBblue!45!white\fi}\hrule height 0.4pt}\vspace{3pt}%
+  \parbox{\linewidth}{\unboldmath\raggedright\sffamily\footnotesize\linespread{1.05}\selectfont #1}}
+\newcommand{\eqsym}[3]{\mbox{#1}\ #2\ifblank{#3}{}{ (#3)}}
+\newcommand{\eqsep}{\unskip\ \ {\color{black!45}\textbullet}\ \ \ignorespaces}
+
+% ---- Chapter opener: one "big question" that the chapter answers (in \setchapterpreamble, after studydesign) ----
+\newcommand{\PBbigquestion}[1]{\par\vspace{.6\baselineskip}\noindent
+  {\sffamily\bfseries\small\color{\ifPBprint black\else PBblue\fi}Big question}\par\nopagebreak\vspace{1pt}\noindent
+  {\sffamily\large\raggedright #1\par}\vspace{.4\baselineskip}}

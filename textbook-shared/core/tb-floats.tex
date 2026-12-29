@@ -1,0 +1,22 @@
+% ------------------------------------------------------------------
+%  floats.tex  -  figures, tables, captions
+%  Column-width:  figure / table        Page-width:  figure* / table*
+%  (starred floats can only sit at the top of a page; for a wide item that
+%  must stay beside its text use the  fullwidth  environment instead.)
+% ------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\renewcommand{\arraystretch}{1.15}
+
+\usepackage[font={small,sf},
+            labelfont={bf,color=PBblue},
+            labelsep=period,
+            justification=raggedright,singlelinecheck=false,
+            skip=5pt]{caption}
+\captionsetup[table]{position=above}
+
+% Each chapter sets its own \graphicspath, so  \includegraphics{wave}  just works.
+\graphicspath{{figures/}}

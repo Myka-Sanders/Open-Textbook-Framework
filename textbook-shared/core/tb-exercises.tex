@@ -1,0 +1,126 @@
+% ------------------------------------------------------------------
+%  tb-exercises.tex  -  practice questions (shared)
+%
+%  \begin{exercise}{Title}            banner "Exercise 2B" (chapter number + letter)
+%    \question[2 marks]  text         "Question n" (n restarts in each exercise)
+%    \begin{parts}\item ..\end{parts} (a), (b), (c)
+%    \begin{mcq}\item ..\end{mcq}     A. B. C. D.
+%  \end{exercise}
+%
+%  Multiple-choice stems end in punctuation; sentence-completion stems end in a colon.
+% ------------------------------------------------------------------
+\newcounter{exercise}[chapter]
+\renewcommand*{\theexercise}{\thechapter\Alph{exercise}}
+\newcounter{question}
+% Review questions (after \PBreview) are numbered simply 1, 2, 3, ... with no chapter or exercise letter.
+\newif\ifPBreviewmode
+% Chapter-review questions (inside the chapterreview environment) are numbered 7R.1, 7R.2, ...
+\newif\ifPBchreviewmode
+\renewcommand*{\thequestion}{\ifPBreviewmode\arabic{question}\else\ifPBchreviewmode\thechapter R.\arabic{question}\else\theexercise.\arabic{question}\fi\fi}
+
+% The banner (and any note under it) is held back and printed inside the first question
+% block, so it always stays in the same column as the first question.
+\newsavebox{\PBbannerbox}
+\newif\ifPBbanner
+\newenvironment{exercise}[1]
+  {\refstepcounter{exercise}\setcounter{question}{0}%
+   \par\addvspace{1.1\baselineskip}%
+   \phantomsection\ifPBreviewmode\pdfbookmark[2]{Review questions}{exercise.\theexercise}\else\ifPBchreviewmode\pdfbookmark[2]{Chapter review}{exercise.\theexercise}\else\pdfbookmark[2]{Exercise \theexercise: #1}{exercise.\theexercise}\fi\fi%
+   \global\setbox\PBbannerbox\vbox{\hsize=\linewidth\begin{tcolorbox}[enhanced,sharp corners=all,boxrule=0pt,frame hidden,
+       colback=PBband,coltext=PBtruewhite,left=2.5mm,right=2.5mm,top=1.3mm,bottom=1.3mm,
+       before skip=0pt,after skip=.2\baselineskip,breakable=false]
+     \sffamily\bfseries\setbox0\hbox{\color{\ifPBprint PBtruewhite\else PBaccent\fi}\ifPBreviewmode Review questions\else\ifPBchreviewmode Chapter review\else Exercise \theexercise\fi\fi}%
+     \noindent\usebox0\hfill\begin{minipage}[t]{\dimexpr\linewidth-\wd0-4mm\relax}\raggedleft\color{PBtruewhite}\strut #1\strut\end{minipage}
+   \end{tcolorbox}}\global\PBbannertrue\ignorespaces}
+  {\PBflushbanner\par\vspace{.2\baselineskip}{\color{PBblue}\hrule height .8pt}\par\addvspace{.5\baselineskip}}
+% A chapter review: the same banner, reading "Chapter review", with questions numbered 7R.1, 7R.2, ...
+%   \begin{chapterreview}{Title} ... \end{chapterreview}
+\newenvironment{chapterreview}[1]{\global\PBchreviewmodetrue\begin{exercise}{#1}}{\end{exercise}\global\PBchreviewmodefalse}
+\newcommand{\exnote}[1]{\global\setbox\PBbannerbox\vbox{\hsize=\linewidth\unvcopy\PBbannerbox\par\noindent #1\par\smallskip}\ignorespaces}
+\newcommand{\PBflushbanner}{\ifPBbanner\copy\PBbannerbox\par\global\setbox\PBbannerbox\vbox{}\global\PBbannerfalse\fi}
+
+\newcommand{\question}[1][]{%
+  \PBflushbanner\refstepcounter{question}\par\addvspace{.6\baselineskip}\needspace{4\baselineskip}\noindent
+  {\sffamily\bfseries\color{PBblue}Question \thequestion}%
+  \ifblank{#1}{}{\ {\sffamily\small\color{black!70}(#1)}}\par\nopagebreak\vspace{.1\baselineskip}}
+
+\newlist{parts}{enumerate}{2}
+\setlist[parts,1]{label=(\alph*),leftmargin=1.9em,itemsep=.25\baselineskip,topsep=.2\baselineskip,parsep=0pt}
+\setlist[parts,2]{label=(\roman*),leftmargin=1.9em,itemsep=.2\baselineskip,topsep=.15\baselineskip,parsep=0pt}
+\newlist{mcq}{enumerate}{1}
+\setlist[mcq]{label=\textbf{\Alph*.},leftmargin=1.9em,itemsep=0pt,topsep=.25\baselineskip,parsep=0pt}
+
+% A numbered question with a label (used by the converted question banks):  \cq{label}{source}
+\newcommand{\cq}[2]{\question[#2]\label{q:#1}}
+% Question text shared by several questions
+\tcbset{PBstimbreak/.style={breakable}}
+\newtcolorbox{stimulus}{enhanced,PBstimbreak,sharp corners=all,boxrule=0pt,frame hidden,colback=black!4!white,
+  borderline west={1.6pt}{0pt}{black!45},left=2.6mm,right=1.6mm,top=1mm,bottom=1mm,
+  before skip=.5\baselineskip,after skip=.3\baselineskip,fontupper=\small}
+% Figures taken at their natural width (cm) but never wider than the column
+\newlength{\PBtmpw}
+\newcommand{\PBfig}[2]{\par\begingroup\setlength{\PBtmpw}{#1cm}\ifdim\PBtmpw>\linewidth\setlength{\PBtmpw}{\linewidth}\fi
+  \centering\includegraphics[width=\PBtmpw,height=8.5cm,keepaspectratio]{#2}\par\endgroup}
+\graphicspath{{figures/}}
+% Worked solutions
+\newcommand{\solq}[2]{\par\addvspace{.5\baselineskip}\needspace{3\baselineskip}\noindent{\sffamily\bfseries\color{PBblue}\ref{q:#1}}%
+  \ifblank{#2}{}{\ {\sffamily\footnotesize\color{black!60}(state-wide result: #2\%)}}\par\nopagebreak}
+\newenvironment{crsolutions}{\par\addvspace{.6\baselineskip}\noindent{\sffamily\bfseries\color{PBblue}\large Chapter review}\par\nopagebreak\small\setlength{\parskip}{.2\baselineskip}}{\par}
+\newenvironment{solutions}[1]{\par\addvspace{.6\baselineskip}\noindent{\sffamily\bfseries\color{PBblue}\large\ifblank{#1}{Review questions}{Exercise #1}}\par\nopagebreak\small\setlength{\parskip}{.2\baselineskip}}{\par}
+
+% ---- small sketch-graph options for exercises:  \PBgraphrow{x label}{y label}{A/{path},B/{path},...}
+%      Each graph has axes 0..2 (x) and -0.9..1.6 (y); paths are TikZ path specs in those units.
+\newcommand{\PBgraphrow}[3]{%
+\par\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[font=\footnotesize,scale=0.8]
+  \foreach \lab/\p [count=\i from 0] in {#3}{
+    \begin{scope}[xshift=\i*2.7cm]
+      \draw[->] (0,0)--(2.1,0) node[right]{#1}; \draw[->] (0,-0.9)--(0,1.7) node[left]{#2};
+      \node at (1,-1.15) {\lab};
+      \draw[thick,PBblue] \p;
+    \end{scope}}
+\end{tikzpicture}\end{adjustbox}\end{center}}
+
+% ---- gridded data graph for exercises:
+%      \PBplot{xmax}{ymin}{ymax}{xstep}{ystep}{x label}{y label}{path}
+%      path is a TikZ path in data units, e.g. (0,0)--(10,20)--(30,20)
+\newcommand{\PBplot}[8]{%
+\par\begin{center}\begin{adjustbox}{max width=\linewidth}%
+\pgfmathsetmacro\PBxu{6.2/(#1)}\pgfmathsetmacro\PByu{3.4/((#3)-(#2))}%
+\pgfmathsetmacro\PBysec{(#2)+(#5)}%
+\begin{tikzpicture}[font=\scriptsize,x=\PBxu cm,y=\PByu cm,/pgf/number format/1000 sep={\,}]
+  \draw[PBgrid,xstep=#4,ystep=#5] (0,#2) grid (#1,#3);
+  \draw[->] (0,0)--({(#1)*1.05},0) node[right]{#6};
+  \draw[->] (0,#2)--(0,{(#3)+0.12*((#3)-(#2))}) node[above]{#7};
+  \foreach \t in {0,#4,...,#1}{\ifdim\t pt>0pt\node[below] at (\t,{min(0,#2)}) {\pgfmathprintnumber{\t}};\fi}
+  \foreach \v in {#2,\PBysec,...,#3}{\node[left] at (0,\v) {\pgfmathprintnumber{\v}};}
+  \draw[thick,PBblue] #8;
+\end{tikzpicture}\end{adjustbox}\end{center}}
+
+% ---- keep each question (with any stimulus that introduces it) in one column ------------------
+%  \begin{qblock} ... \end{qblock} typesets its contents into a box, measures it and, if it fits
+%  in a column, starts it at the top of the next column when there is not enough room left.
+%  Blocks taller than a column fall back to normal breaking.
+\usepackage{environ}
+\newsavebox{\PBqbox}
+\newlength{\PBqh}
+\makeatletter
+\NewEnviron{qblock}{%
+  \par\addvspace{.6\baselineskip}%
+  \setbox\PBqbox\vbox{\let\needspace\@gobble\tcbset{PBstimbreak/.style={unbreakable}}\PBprinttier\BODY\par}%
+  \setlength{\PBqh}{\dimexpr\ht\PBqbox+\dp\PBqbox\relax}%
+  \ifdim\PBqh<\dimexpr\textheight-3\baselineskip\relax
+    \needspace{\PBqh}\box\PBqbox\par
+  \else
+    \typeout{PBQBLOCK-TOO-TALL: question \thequestion\space on input line \the\inputlineno}%
+    \unvbox\PBqbox\par
+  \fi}
+\makeatother
+
+% Tier headings inside an exercise (Understanding / Applying / Extending)
+% The heading is held back and printed inside the next qblock, so it can never be left
+% stranded at the foot of a column.
+\gdef\PBpendingtier{}
+\newcommand{\qtier}[1]{\gdef\PBpendingtier{#1}}
+\newcommand{\PBprinttier}{\PBflushbanner\ifx\PBpendingtier\empty\else
+  \vspace*{2pt}\noindent{\sffamily\bfseries\small\color{PBblue}\PBpendingtier}\par\smallskip\gdef\PBpendingtier{}\fi}
